@@ -16,6 +16,18 @@
 Matrix Multiplication
 =====================
 
+Matrix multiplication has become the signature operation for training
+AI.
+At the heart of NVIDIA's chip dominance is hardware and software
+support for multiplying massive matricies.
+
+This module presents ideas for how to reduce the asymptotic cost of
+matrix multiplication.
+Current chip architectures like those used by NVIDIA do not make use
+of these approaches for their main implementations, but the concept is
+worth being familiar with.
+
+
 The Standard Approach
 ---------------------
 
@@ -164,9 +176,10 @@ This is clearly grows slower than :math:`\Theta(n^3)`.
 However, there is a much larger constant due to the increased number
 of additions.
 Strassen's algorithm would only be practical to use if the matrices
-where extremely large.
+were extremely large.
 
-There are other arrangements that can further reduce the exponent.
+There are other arrangements that can further reduce the exponent,
+actually by a large amount.
 The current "fastest" algorithm (in an asymptotic sense) is
 :math:`O(n^{2.371339})`, due to Alman, Duan, Vassilevska Williams,
 Xu, Xu, and Zhou (SODA 2025).
@@ -176,6 +189,12 @@ multiplication.
 But it is even more impractical than Strassen's algorithm due to the
 overhead of a large number of additions.
 
-It is a theoretical open question as to whether it is possible to do
-matrix multiplication in :math:`O(n^2)` time.
+It has long been a theoretical open question as to whether it is
+possible to do matrix multiplication in :math:`O(n^2)` time.
+In late 2026, OpenAI published a paper (not peer-reviewed at the time of
+this writing) claiming the matrix multiplication has a cost of
+$\Theta(n^{9/4}}$.
+Meaning, they claim there exists both an algorithm to achieve this
+bound, and a proof that this is the lowest bound that any algorithm
+can achieve.
 
