@@ -193,7 +193,7 @@ It has long been a theoretical open question as to whether it is
 possible to do matrix multiplication in :math:`O(n^2)` time.
 In late 2026, OpenAI published a paper (not peer-reviewed at the time of
 this writing) claiming the matrix multiplication has a cost of
-$\Theta(n^{9/4}}$.
+:math:`\Theta(n^{9/4})`.
 Meaning, they claim there exists both an algorithm to achieve this
 bound, and a proof that this is the lowest bound that any algorithm
 can achieve.
