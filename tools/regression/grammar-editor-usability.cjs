@@ -5,6 +5,7 @@ const root = path.resolve(__dirname, '../..'), file = path.join(root, 'AV/OpenFL
 (async () => {
  const dom = new JSDOM(fs.readFileSync(file, 'utf8'), {url:'http://localhost/AV/OpenFLAP/grammarEditor.html', runScripts:'dangerously', pretendToBeVisual:true});
  const w=dom.window, errors=[];w.alert=()=>{};w.confirm=()=>true;w.open=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};w.HTMLElement.prototype.getClientRects=function(){return this.style.display==='none'?[]:[{width:80,height:30}]};
+ w.speechSynthesis={cancel(){},getVoices(){return []},speaking:false};
  w.addEventListener('error', e=>errors.push(e.message));
  for(const tag of [...w.document.querySelectorAll('script[src]')]){const script=w.document.createElement('script');script.textContent=fs.readFileSync(path.resolve(path.dirname(file),tag.getAttribute('src')),'utf8');w.document.body.append(script);}
  await new Promise(resolve=>w.jQuery(resolve));
@@ -14,7 +15,11 @@ const root = path.resolve(__dirname, '../..'), file = path.join(root, 'AV/OpenFL
  const pressed=id=>$(id).attr('aria-pressed');
  const click=id=>$(id)[0].click();
  try {
-  await flush();assert.equal(pressed('#editbutton'),'true');assert.equal($('.jsavsettings').parent().attr('id'),'container');
+  await flush();assert.equal(pressed('#editbutton'),'true');assert($('.jsavsettings').parent().hasClass('grammar-utility-controls'));
+  assert.equal($('.grammar-utility-controls').parent().attr('id'),'container');
+  assert.equal($('.grammar-utility-controls .jsavsound').length,1);
+  assert.equal($('.grammar-utility-controls').children().first().hasClass('jsavsound'),true);
+  assert.equal($('.grammar-utility-controls').children().last().hasClass('jsavsettings'),true);
   click('#deletebutton');await flush();assert(mode());assert.equal(pressed('#deletebutton'),'true');
   click('#deletebutton');await flush();assert(!mode());assert.equal(pressed('#editbutton'),'true');
   // Enter a production with pending RHS input, then switch modes: input must survive.

@@ -10,8 +10,19 @@ $(document).ready(function () {
     $('<a>', {class: 'jsavsettings', href: '#', text: 'Settings',
       'aria-label': 'Grammar settings'}).prependTo('#av');
   }
+  // JSAV creates its native narration button alongside playback controls.
+  // Exercises use exercise controls instead; do not expose playback controls there.
+  var narrationHost = $('#av .jsavcontrols').length ? null :
+    $('<div>', {class: 'jsavcontrols', hidden: true}).appendTo('#av');
   var jsav = new JSAV("av");
-  $('#av .jsavsettings').first().prependTo('#container');
+  if (narrationHost) narrationHost.remove();
+  // Keep JSAV's original handlers and narration wrapper; move only grammar controls.
+  var utilityControls = $('<span>', {class: 'grammar-utility-controls new',
+    role: 'group', 'aria-label': 'Narration and settings'}).prependTo('#container');
+  var settingsButton = $('#av .jsavsettings').first();
+  var narrationWrapper = settingsButton.closest('.new');
+  utilityControls.append($('#av .jsavsound').first(), settingsButton);
+  if (narrationWrapper.length && !narrationWrapper.children().length) narrationWrapper.remove();
   function syncEditingMode() {
     var matrix = $('#av .jsavmatrix').first();
     var deleting = matrix.hasClass('deleteMode');

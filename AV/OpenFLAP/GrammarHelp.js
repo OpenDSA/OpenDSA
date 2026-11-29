@@ -13,7 +13,7 @@ After deleting or cancelling the confirmation, the editor returns to Edit Gramma
 Click Delete Row again, or Edit Grammar, to cancel deletion mode without deleting a row.
 The selected mode button is highlighted and marked with a check.</p>
 <h2>Settings and help</h2>
-<p>The settings gear is at the upper-left of the grammar workspace. Open Help in a separate page
+<p>The settings gear is at the upper-right of the grammar workspace. When narration is available, its Sound button is immediately to the left of settings. Open Help in a separate page
 while keeping your grammar open.</p>
 <h2>Standalone editor</h2>
 <p>Use File → Open Grammar to load a JFLAP .jff file and File → Save Grammar to download your grammar.
