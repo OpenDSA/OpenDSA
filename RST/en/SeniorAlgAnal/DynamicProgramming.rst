@@ -336,8 +336,8 @@ Continuing this idea, to solve any subproblem of size :math:`n-1`,
 we need only to solve two subproblems of size :math:`n-2`.
 And so on, until we are down to only one item that either fits the
 knapsack or not.
-Assuming that :math:`P(i, S)` represents the problem for object i and
-after, and with size s still free in the knapsack, the following
+Assuming that :math:`P(i, S)` represents the problem for object :math:`i` and
+after, and with size :math:`S` still free in the knapsack, the following
 algorithm expresses the ideas.
 
 | **if** :math:`P(n-1, K)` has a solution,
