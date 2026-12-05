@@ -252,7 +252,9 @@ $(document).ready(function () {
     var prev = m.value(index, index2);
     // create an input box for editing the cell
     $('#firstinput').remove();
-    var createInput = "<input type='text' id='firstinput' onfocus='this.value = this.value;' value=" + prev + ">";
+    // Grammar symbols are text, not an HTML attribute (quotes/spaces are valid).
+    var createInput = $('<input>', {type: 'text', id: 'firstinput'}).val(prev);
+    createInput.on('focus', function () { this.value = this.value; });
     $('body').append(createInput);
     m._arrays[index]._indices[index2].element[0].scrollIntoView({block: "nearest", inline: "nearest"});
     var offset = m._arrays[index]._indices[index2].element.offset();
@@ -2913,6 +2915,12 @@ $(document).ready(function () {
   // Files
 
   // Saving:
+  function grammarXMLText(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+      return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[character];
+    });
+  }
+
   // Function to encode grammar to XML
   function serializeGrammar() {
     var productions = _.filter(arr, function(x) { return x[0]});
@@ -2935,8 +2943,8 @@ $(document).ready(function () {
     }
     for (var i = 0; i < productions.length; i++) {
       text = text + "\t\t<production>";
-      text = text + "<left>" + productions[i][0] + "</left>";
-      text = text + "<right>" + productions[i][2] + "</right>";
+      text = text + "<left>" + grammarXMLText(productions[i][0]) + "</left>";
+      text = text + "<right>" + grammarXMLText(productions[i][2]) + "</right>";
       text = text + "</production>\n";
     }
     if (multiple) {
@@ -2977,7 +2985,9 @@ $(document).ready(function () {
     var parser,
         xmlDoc,
         xmlElem;
-    if (!condition) {
+    // Allow choosing the same file again, including after a failed import.
+    $('#loadfile').val('');
+    if (!condition || condition === "multiple") {
       if (window.DOMParser) {
         parser = new DOMParser();
         xmlDoc = parser.parseFromString(text, "text/xml");
@@ -2986,46 +2996,45 @@ $(document).ready(function () {
         xmlDoc.async = false;
         xmlDoc.loadXML(text);
       }
-      if (xmlDoc.getElementsByTagName("type")[0].childNodes[0].nodeValue !== 'grammar') {
+      if (!xmlDoc.documentElement || xmlDoc.getElementsByTagName('parsererror').length) {
+        alert('File is not valid grammar XML.');
+        return;
+      }
+      var typeElement = xmlDoc.getElementsByTagName("type")[0];
+      if (!condition && (!typeElement || typeElement.textContent.trim() !== 'grammar')) {
         alert('File does not contain a grammar.');
         return;
-      } else {
-        xmlElem = xmlDoc.getElementsByTagName("production");
       }
+      xmlElem = xmlDoc.getElementsByTagName("production");
     }
     else if (condition == "exer") {
       xmlElem = text.getElementsByTagName("production");
     }
-    else if (condition == "multiple") {
-      if (window.DOMParser) {
-        parser = new DOMParser();
-        xmlDoc = parser.parseFromString(text, "text/xml");
-      } else {
-        xmlDoc = new ActiveXObject("Microsoft.XMLDOM");
-        xmlDoc.async = false;
-        xmlDoc.loadXML(text);
-      }
-      xmlElem = xmlDoc.getElementsByTagName("production");
-    }
     else {
       alert("unknown error");
+      return;
     }
-      arr = [];
-      for (var i = 0; i < xmlElem.length; i++) {
-        var l = xmlElem[i].getElementsByTagName("left")[0].childNodes[0].nodeValue;
-        var r = xmlElem[i].getElementsByTagName("right")[0].childNodes[0].nodeValue;
-        var row = [l, arrow, r];
-        arr.push(row);
+
+    // Validate every production before replacing the working grammar. textContent
+    // also joins split text/CDATA nodes and decodes XML entities exactly once.
+    var imported = [];
+    for (var i = 0; i < xmlElem.length; i++) {
+      var leftElement = xmlElem[i].getElementsByTagName("left")[0];
+      var rightElement = xmlElem[i].getElementsByTagName("right")[0];
+      if (!leftElement || !rightElement || leftElement.textContent === '') {
+        alert('Each production must contain a nonempty left side and a right element.');
+        return;
       }
-      lastRow = arr.length;
-      // add an empty row for editing purposes (clicking the empty row allows the user to add productions)
-      arr.push(["", arrow, ""]);
-      m = init();
-      $('.jsavmatrix').addClass("editMode");
-    // clear input
-    var loaded = $('#loadfile');
-    loaded.wrap('<form>').closest('form').get(0).reset();
-    loaded.unwrap();
+      imported.push([leftElement.textContent, arrow, rightElement.textContent || emptystring]);
+    }
+    $('#firstinput').remove();
+    fi = null;
+    arr = imported;
+    lastRow = arr.length;
+    // Keep an editable blank row, including when the file has no productions.
+    arr.push(["", arrow, ""]);
+    m = init();
+    $('.jsavmatrix').addClass("editMode");
     return;
   };
 
@@ -3041,6 +3050,7 @@ $(document).ready(function () {
     var loaded = document.getElementById('loadfile');
     var file = loaded.files[0],
         reader = new FileReader();
+    if (!file) return;
     waitForReading(reader);
     reader.readAsText(file);
   };
