@@ -135,6 +135,7 @@ $(document).ready(function () {
 
   //Function sent to exercise constructor to initialize grammar exercises
   function initializeGrammarExercise() {
+    clearAutomaticRestore();
     var arr2 = new Array(20);    // arbitrary array size
     for (var i = 0; i < arr2.length; i++) {
       arr2[i] = ["", arrow, ""];
@@ -151,6 +152,7 @@ $(document).ready(function () {
   }
 
   function initializeTransformationExercise() {
+    clearAutomaticRestore();
     exerciseLog.errorMessages = [];
     exerciseLog.errorsCount = 0;
     exerciseLog.numberOfSteps = 0;
@@ -1554,7 +1556,7 @@ $(document).ready(function () {
   // Transformations (automatic)
 
   // remove lambda productions
-  var removeLambda = function () {
+  var removeLambda = function (silent) {
     var derivers = {};  // variables that derive lambda
     var productions = _.map(_.filter(arr, function(x) { return x[0];}), function(x) { return x.slice();});
     var counter = 0;
@@ -1566,7 +1568,7 @@ $(document).ready(function () {
         break;
       }
     };
-    if (productions[0][0] in derivers) {
+    if (!silent && productions[0][0] in derivers) {
       alert('The start variable derives ' + emptystring + '.');
     }
     var transformed = [];
@@ -1648,7 +1650,7 @@ $(document).ready(function () {
   }
 
   // remove unit productions
-  var removeUnit = function () {
+  var removeUnit = function (options) {
     var productions = _.map(_.filter(arr, function(x) { return x[0];}), function(x) { return x.slice();});
     var pDict = {};
     // a dictionary mapping left sides to right sides
@@ -1662,6 +1664,7 @@ $(document).ready(function () {
     while (removeUnitHelper(productions, pDict)) {
       counter++;
       if (counter > 500) {
+        if (options && options.strict) throw new Error('Automatic conversion reached its unit-removal limit.');
         console.log(counter);
         break;
       }
@@ -1766,7 +1769,7 @@ $(document).ready(function () {
   };
 
   // convert to Chomsky Normal Form
-  var convertToChomsky = function () {
+  var convertToChomsky = function (options) {
     var v = {};
     // find all the variables in the grammar
     var productions = _.map(_.filter(arr, function(x) { return x[0];}), function(x) { return x.slice();});
@@ -1829,10 +1832,12 @@ $(document).ready(function () {
     while (chomskyHelper()) {
       counter++;
       if (counter > 500) {
+        if (options && options.strict) throw new Error('Automatic conversion reached its CNF conversion limit.');
         console.log(counter);
         break;
       }
     }
+    if (options && options.tokens) return productions;
     for (var i = 0; i < productions.length; i++) {
       var x = productions[i];
       x[2] = x[2].join("");
@@ -1840,6 +1845,97 @@ $(document).ready(function () {
     var ret = _.map(productions, function(x) {return x.join('');});
     return ret;
   };
+
+  // Both automatic conversion and guided CNF export rename whole symbols,
+  // without changing the source table or interpreting temporary names as regexes.
+  function nameChomskyVariables(tokenRows) {
+    var allSymbols = _.uniq(_.flatten(_.map(tokenRows, function (rule) {
+      return [rule[0]].concat(rule[2]);
+    })));
+    var temporary = _.filter(allSymbols, function (symbol) { return symbol.length > 1; });
+    var available = _.difference(variables.split(''), allSymbols);
+    if (temporary.length > available.length) throw new Error('Not enough unused variables to name the converted grammar.');
+    var names = {};
+    _.each(temporary, function (symbol, i) { names[symbol] = available[i]; });
+    return _.map(tokenRows, function (rule) {
+      return [names[rule[0]] || rule[0], arrow, _.map(rule[2], function (symbol) {
+        return names[symbol] || symbol;
+      }).join('')];
+    });
+  }
+
+  // Adapted from the retired no-interactable-transform editor's sequential
+  // pipeline. All stages use the maintained helpers above. Keep computation
+  // atomic: even a limit/error must leave the student's working grammar intact.
+  function computeAutomaticTransformation(input) {
+    if (!input.length) throw new Error('Enter a grammar before converting.');
+    var original = _.map(input, function (rule) { return rule.slice(); });
+    if (original.length > 128 || _.reduce(original, function (n, r) { return n + r[2].length; }, 0) > 2048) {
+      throw new Error('This grammar is too large for automatic conversion.');
+    }
+    _.each(original, function (rule) {
+      if (!/^[A-Z]$/.test(rule[0]) || typeof rule[2] !== 'string') {
+        throw new Error('Automatic conversion requires a context-free grammar with single uppercase variables.');
+      }
+      if (/[\uD800-\uDFFF]/.test(rule[2]) || (rule[2].indexOf(emptystring) !== -1 && rule[2] !== emptystring)) {
+        throw new Error('Use single-character terminals and λ only for a complete empty right side.');
+      }
+      if (rule[2] === '') rule[2] = emptystring;
+    });
+    var saved = arr, start = original[0][0], nullable = {}, steps = [];
+    try {
+      arr = original;
+      while (removeLambdaHelper(nullable, arr)) { /* At most 26 variable additions. */ }
+      var acceptsEmpty = start in nullable;
+      if (_.some(arr, function (rule) { return rule[2].indexOf(start) !== -1; })) {
+        var unused = _.find(variables.split(''), function (v) {
+          return !_.some(arr, function (rule) { return rule[0] === v || rule[2].indexOf(v) !== -1; });
+        });
+        if (!unused) throw new Error('A new start variable is needed, but all uppercase variables are in use.');
+        arr = [[unused, arrow, start]].concat(arr);
+        start = unused;
+      }
+      var expansion = _.reduce(arr, function (total, rule) {
+        var count = _.filter(rule[2].split(''), function (s) { return s in nullable; }).length;
+        return total + Math.pow(2, count);
+      }, 0);
+      if (expansion > 10000) throw new Error('Too many nullable alternatives for automatic conversion.');
+      function applyStage(name, operation) {
+        if (!arr.length) { steps.push(name + ': 0'); return; }
+        var result = operation();
+        var rows = _.map(result, function (production) {
+          var at = production.indexOf(arrow);
+          return [production.slice(0, at), arrow, production.slice(at + 1)];
+        });
+        // Helpers use the first rule as start; do not silently promote another
+        // variable if the original start disappears during a stage.
+        arr = _.filter(rows, function (r) { return r[0] === start; }).concat(
+          _.filter(rows, function (r) { return r[0] !== start; }));
+        if (!_.some(arr, function (r) { return r[0] === start; })) arr = [];
+        steps.push(name + ': ' + arr.length);
+      }
+      applyStage('Nullable removal', function () { return removeLambda(true); });
+      applyStage('Unit removal', function () { return removeUnit({strict: true}); });
+      applyStage('Useless-production removal', removeUseless);
+      var tokens = arr.length ? convertToChomsky({tokens: true, strict: true}) : [];
+      var rows = nameChomskyVariables(tokens);
+      if (acceptsEmpty) rows.push([start, arrow, emptystring]);
+      rows = _.filter(rows, function (r, i) {
+        return !_.some(rows.slice(0, i), function (previous) { return previous[0] === r[0] && previous[2] === r[2]; });
+      });
+      rows = _.filter(rows, function (r) { return r[0] === start; }).concat(
+        _.filter(rows, function (r) { return r[0] !== start; }));
+      if (!_.every(rows, function (r) {
+        return /^[A-Z]$/.test(r[0]) && (/^[A-Z]{2}$/.test(r[2]) ||
+          (r[2].length === 1 && variables.indexOf(r[2]) === -1 && r[2] !== emptystring) ||
+          (r[0] === start && r[2] === emptystring));
+      })) throw new Error('Automatic conversion did not finish; the original grammar has been kept.');
+      steps.push('CNF: ' + rows.length);
+      return {rows: rows, start: start, originalStart: original[0][0], acceptsEmpty: acceptsEmpty, steps: steps};
+    } finally {
+      arr = saved;
+    }
+  }
 
   //=================================
   // Transformations (interactive)
@@ -1862,6 +1958,60 @@ $(document).ready(function () {
     }
     return false;
   };
+  var automaticOriginal = null;
+  function automaticTransformAllowed() {
+    var setting = document.body.getAttribute('data-allow-automatic-transform');
+    // Guided transformation exercises use a separate matrix/step grader; an
+    // automatic replacement must not bypass that workflow.
+    return (type === 'editor' && setting !== 'false') ||
+      (type === 'grammarexercise' && setting === 'true');
+  }
+  function clearAutomaticRestore() {
+    automaticOriginal = null;
+    $('#restoreAutomaticGrammar').remove();
+  }
+  function automaticallyTransformGrammar(event) {
+    if (!automaticTransformAllowed()) return;
+    if (event) defocus(event);
+    var before = _.map(_.filter(arr, function (r) { return r[0]; }), function (r) { return r.slice(); });
+    var converted;
+    try {
+      converted = computeAutomaticTransformation(before);
+    } catch (error) {
+      jsav.umsg(error.message);
+      return;
+    }
+    if (JSON.stringify(before) === JSON.stringify(converted.rows)) {
+      jsav.umsg('The grammar is already in Chomsky Normal Form.');
+      return;
+    }
+    automaticOriginal = before;
+    arr = converted.rows.concat([['', arrow, '']]);
+    lastRow = converted.rows.length;
+    fi = null;
+    $('#firstinput').remove();
+    m = init();
+    editMode();
+    $('#restoreAutomaticGrammar').remove();
+    $('<button>', {type: 'button', id: 'restoreAutomaticGrammar', text: 'Restore Original Grammar'})
+      .insertAfter($('#backbutton').length ? '#backbutton' : '#autoTransformButton').on('click', function () {
+        if (!automaticOriginal) return;
+        arr = _.map(automaticOriginal, function (r) { return r.slice(); });
+        lastRow = arr.length;
+        arr.push(['', arrow, '']);
+        fi = null;
+        $('#firstinput').remove();
+        m = init();
+        clearAutomaticRestore();
+        editMode();
+        jsav.umsg('Original grammar restored.');
+      });
+    jsav.umsg(converted.rows.length ? 'Automatic conversion completed. ' + converted.steps.join('; ') +
+      (converted.start !== converted.originalStart ? '. New start variable: ' + converted.start + '.' : '.') +
+      (converted.acceptsEmpty ? ' The empty string is preserved.' : '') :
+      'Automatic conversion completed: the grammar generates no terminal strings.');
+  }
+
   // Function to start grammar transformation
   var transformGrammar = function () {
     if (typeof getCombinations === "undefined") {
@@ -2462,23 +2612,11 @@ $(document).ready(function () {
     };
     // attempts to convert and export the completed CNF grammar
     var attemptExport = function () {
-      // Map complete symbol tokens, without mutating the interactive table.
-      var allSymbols = _.uniq(_.flatten(_.map(tArr, function (rule) {
-        return [rule[0]].concat(rule[2]);
-      })));
-      var tempVars = _.filter(allSymbols, function (symbol) { return symbol.length > 1; });
-      var newVariables = _.difference(variables.split(''), allSymbols);
-      if (tempVars.length > newVariables.length) {
-        alert('Too large to export!');
-        return;
+      try {
+        exportTransformedGrammar(_.map(nameChomskyVariables(tArr), function (rule) { return rule.join(''); }));
+      } catch (error) {
+        alert(error.message);
       }
-      var names = {};
-      _.each(tempVars, function (symbol, i) { names[symbol] = newVariables[i]; });
-      exportTransformedGrammar(_.map(tArr, function (rule) {
-        return (names[rule[0]] || rule[0]) + arrow + _.map(rule[2], function (symbol) {
-          return names[symbol] || symbol;
-        }).join('');
-      }));
     };
 
     tGrammar = jsav.ds.matrix(_.map(tArr, function(x){return [x[0], x[1], x[2].join('')]; }));
@@ -3444,6 +3582,22 @@ $(document).ready(function () {
   $('#slrbutton').click(slrParse);
   $('#cykbutton').click(cykParse);
   $('#transformbutton').click(transformGrammar);
+  // Exercises opt in on their outer <body>; student pages never receive the
+  // command by default. Explicit false also disables it in the standalone editor.
+  if (automaticTransformAllowed()) {
+    if (!$('#autoTransformButton').length) {
+      $('<button>', {type: 'button', id: 'autoTransformButton', class: 'function',
+        text: 'Transform Grammar Automatically'}).insertAfter('#addrowbutton');
+    }
+    $('#autoTransformButton').on('click', automaticallyTransformGrammar);
+  } else {
+    $('#autoTransformButton').prop('hidden', true).prop('disabled', true);
+  }
+  $('#transformbutton,#bfpbutton,#mbfpbutton,#ucpbutton,#llbutton,#slrbutton,#cykbutton,' +
+    '#convertRLGbutton,#convertCFGbuttonLL,#convertCFGbuttonLR,#clearbutton,#multipleButton,#addExerciseButton')
+    .on('click.automaticTransform', clearAutomaticRestore);
+  $('#loadfile').on('change.automaticTransform', clearAutomaticRestore);
+  $('#exerciseLinks').on('click.automaticTransform', 'a', clearAutomaticRestore);
   $('#loadfile').on('change', loadFile);
   $('#savefile').click(saveFile);
   $('#convertRLGbutton').click(convertToFA);

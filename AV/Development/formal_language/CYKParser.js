@@ -505,7 +505,7 @@ $(document).ready(function () {
 
 /*
 * grammar: the grammar used to check acceptance
-* obtained form grammarEditor_no_interactable_transform.js by calling:
+* Historical source: Obsolete/OpenFLAP/grammarEditor_no_interactable_transform.js:
 * _.map(_.filter(arr, function(x) { return x[0]}), function(x) {return x.slice();});
 * or use the "productions" variable of the CYKParser.js
 * inputString: the string used to check whether the grammar accept it
