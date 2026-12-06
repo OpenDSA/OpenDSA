@@ -258,7 +258,7 @@ We will look at a fairly easy-to-understand variation.
 Assume that we have a knapsack with a certain amount of space that we
 will define using integer value :math:`K`.
 We also have :math:`n` items each with a certain size such that
-that item :math:`i` has integer size :math:`k_i`.
+item :math:`i` has integer size :math:`k_i`.
 The problem is to find a subset of the :math:`n` items whose sizes
 exactly sum to :math:`K`, if one exists.
 For example, if our knapsack has capacity :math:`K = 5` and the two
@@ -334,15 +334,10 @@ We just need to give them some order to keep things straight.
 
 Continuing this idea, to solve any subproblem of size :math:`n-1`,
 we need only to solve two subproblems of size :math:`n-2`.
-And so on, until we are down to only one item that either fills the
-knapsack or not.
-
-Continuing this idea, to solve any subproblem of size :math:`n-1`,
-we need only to solve two subproblems of size :math:`n-2`.
 And so on, until we are down to only one item that either fits the
 knapsack or not.
-Assuming that :math:`P(i, S)` represents the problem for object i and
-after, and with size s still free in the knapsack, the following
+Assuming that :math:`P(i, S)` represents the problem for object :math:`i` and
+after, and with size :math:`S` still free in the knapsack, the following
 algorithm expresses the ideas.
 
 | **if** :math:`P(n-1, K)` has a solution,
