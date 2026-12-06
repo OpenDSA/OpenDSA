@@ -188,7 +188,7 @@ def gen_simple_config(conf_data):
         else:
           for ex_name, exercise in section.iteritems():
             if ex_name not in ex_types:
-              if type(exercise) is OrderedDict:
+              if isinstance(exercise, dict):
                 if len(exercise) == 0:
                   del section[ex_name]
                 if 'points' in exercise:
