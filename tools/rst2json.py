@@ -462,7 +462,7 @@ def extract_sec_config(sec_json):
   '''
   sections_config = OrderedDict()
   for x in sec_json:
-    if not type(x) is OrderedDict:
+    if not isinstance(x, dict):
       continue
     sec_title = None
     for k, v in x.items():
