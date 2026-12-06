@@ -648,7 +648,7 @@ def extract_sec_config(sec_json):
   '''
   sections_config = OrderedDict()
   for x in sec_json:
-    if not type(x) is OrderedDict:
+    if not isinstance(x, dict):
         continue
     sec_title = None
     for k, v in x.items():
@@ -986,7 +986,7 @@ def get_options(conf_data):
         for section_name, exercise_objs in children['sections'].items():
           mod_sect[section_name] = {}
           for key, value in exercise_objs.items():
-              if type(value) is OrderedDict and any(k in EXERCISE_FIELDS for k in value):
+              if isinstance(value, dict) and any(k in EXERCISE_FIELDS for k in value):
                 if 'long_name' in value:
                   del value['long_name']
                 mod_ex[key] = value
