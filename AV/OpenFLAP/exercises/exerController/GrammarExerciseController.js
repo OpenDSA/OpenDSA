@@ -12,6 +12,112 @@ var controllerProto = GrammarExerciseController.prototype;
 var logRecord = new Object();
 var tryC = 0;
 var exerciseController;
+
+function copyTransformationRows(rows) {
+  return rows.filter(function (r) { return r[0]; }).map(function (r) { return r.slice(); });
+}
+
+function orderTransformationRows(rows, start) {
+  rows = copyTransformationRows(rows);
+  if (!rows.some(function (r) { return r[0] === start; })) return [];
+  return rows.filter(function (r) { return r[0] === start; }).concat(
+    rows.filter(function (r) { return r[0] !== start; }));
+}
+
+function transformationMatrix(jsav, rows) {
+  // These are live editing tables, not slideshow steps. Measuring a table
+  // during its fade-in can cache zero column widths and leave it unclickable.
+  var effectsOff = $.fx.off;
+  try {
+    $.fx.off = true;
+    var matrix = new GrammarMatrix(jsav, rows);
+    matrix.element.show();
+    matrix.layout();
+    return matrix;
+  } finally { $.fx.off = effectsOff; }
+}
+
+function transformationAction(handler) {
+  return function () {
+    var effectsOff = $.fx.off;
+    try {
+      $.fx.off = true;
+      return handler.apply(this, arguments);
+    } finally { $.fx.off = effectsOff; }
+  };
+}
+
+// The guided exercise permits the productions of its transformation model.
+// Keep a reference from the original problem, not from the learner's final table.
+function buildTransformationTarget(original) {
+  var start = original[0][0];
+  function rows(strings) {
+    return orderTransformationRows(strings.map(function (rule) {
+      var at = rule.indexOf(arrow);
+      return [rule.slice(0, at), arrow, rule.slice(at + 1)];
+    }), start);
+  }
+  var result = rows(removeLambda(copyTransformationRows(original), true));
+  if (result.length) result = rows(removeUnit(result));
+  return result.length ? rows(removeUseless(result)) : [];
+}
+
+function transformationTokens(rhs) {
+  return rhs.match(/B\([\s\S]\)|D\(\d+\)|[\s\S]/g) || [];
+}
+
+// Undo only converter-created helper variables for comparison. This permits
+// different CNF click orders/D(n) names without treating arbitrary CFGs as equal.
+function normalizedTransformationRules(rows) {
+  var helpers = Object.create(null);
+  rows.forEach(function (r) {
+    if (!/^[A-Z]$/.test(r[0])) {
+      if (!/^(B\([\s\S]\)|D\(\d+\))$/.test(r[0]) || helpers[r[0]]) {
+        throw new Error('Invalid CNF helper variable.');
+      }
+      helpers[r[0]] = transformationTokens(r[2]);
+    }
+  });
+  function expand(token, seen) {
+    if (token.length === 1) return token;
+    if (!helpers[token] || seen.indexOf(token) !== -1) throw new Error('Invalid or cyclic CNF helper.');
+    var value = helpers[token].map(function (next) { return expand(next, seen.concat(token)); }).join('');
+    if (value.length > 4096) throw new Error('CNF helper expansion is too large.');
+    return value;
+  }
+  Object.keys(helpers).forEach(function (token) { expand(token, []); });
+  return rows.filter(function (r) { return /^[A-Z]$/.test(r[0]); }).map(function (r) {
+    return r[0] + arrow + transformationTokens(r[2]).map(function (t) { return expand(t, []); }).join('');
+  }).filter(function (rule, i, all) { return all.indexOf(rule) === i; }).sort();
+}
+
+controllerProto.validateTransformationResult = function () {
+  if (!this.transformationTarget) return 'Start and complete the grammar transformation first.';
+  var rows = copyTransformationRows(this.grammar.getProductions());
+  if (!rows.length || rows[0][0] !== this.transformationStart) {
+    return 'Keep the original start variable ' + this.transformationStart + ' as the first left side.';
+  }
+  var lefts = rows.map(function (r) { return r[0]; });
+  var isVariable = function (token) { return /^[A-Z]$/.test(token) || lefts.indexOf(token) !== -1; };
+  for (var i = 0; i < rows.length; i++) {
+    var tokens = transformationTokens(rows[i][2]);
+    if (!tokens.length || rows[i][2] === 'λ' || (tokens.length === 1 && isVariable(tokens[0]))) {
+      return 'Remove the remaining nullable or unit productions.';
+    }
+    if (this.testChomskey && !((tokens.length === 1 && !isVariable(tokens[0])) ||
+        (tokens.length === 2 && tokens.every(isVariable)))) {
+      return 'Finish converting every production to CNF.';
+    }
+  }
+  try {
+    if (JSON.stringify(normalizedTransformationRules(rows)) !==
+        JSON.stringify(normalizedTransformationRules(this.transformationTarget))) {
+      return 'The current rules do not match the completed transformation of the original grammar.';
+    }
+  } catch (error) { return error.message; }
+  return null;
+};
+
 controllerProto.init = function (jsav, m, filePath, dataType) {
   this.filePath = filePath;
   this.dataType = dataType;
@@ -79,60 +185,43 @@ controllerProto.load = function () {
 controllerProto.startTesting = function () {
   if ($('h1').attr('id') === "transformation") { //Grammar transformation exercise
     tryC++;
-    if (!this.NoLambda && !this.NoUnit && !this.NoUseless) {
-      alert("You did not start the exercise to grade it. Click on Start Grammar Transformation button to start.")
+    var validation = this.validateTransformationResult();
+    if (validation) {
+      this.jsav.umsg(validation);
+      $('#percentage').text('Transformation incomplete: ' + validation).show();
+      $('#testResults').empty().hide();
       return 0;
-    } else if (!this.NoLambda) {
-      alert("Your grammar contains Lambda production(s).");
-      exerciseLog.errorMessages.push("You are not Done yet. Your grammar contains Lambda production(s).");
-      exerciseLog.errorsCount++;
-      return 0;
-    } else if (!this.NoUnit) {
-      alert("Your grammar contains Unit production(s).");
-      exerciseLog.errorMessages.push("You are not Done yet. Your grammar contains Unit production(s).");
-      exerciseLog.errorsCount++;
-      return 0;
-    } else if (!this.NoUseless) {
-      alert("Your grammar contains Useless production(s).");
-      exerciseLog.errorMessages.push("You are not Done yet. Your grammar contains Useless production(s).");
-      exerciseLog.errorsCount++;
-      return 0;
-    } else if (this.testChomskey && !this.grammerInChomskey) {
-      alert("Your grammar is not in CNF.");
-      exerciseLog.errorMessages.push("You are not Done yet. Your grammar is not in CNF.");
-      exerciseLog.errorsCount++;
-      return 0;
-    } else {
-      $("#testResults").empty();
-      $("#testResults").append("<tr><td>Number of incorrect steps</td><td>Error Messages</td></tr>");
-      var count = 0;
-      var testRes = [];
-      if (exerciseLog.errorsCount != 0) {
-        $("#testResults").append("<tr><td>" + exerciseLog.errorsCount + "</td><td>" + exerciseLog.errorMessages[0]);
-        for (i = 1; i < exerciseLog.errorMessages.length; i++) {
-          $("#testResults").append("<tr><td>" + "</td><td>" + exerciseLog.errorMessages[i]);
-        }
-      }
-      var exer = {};
-      exer['Attempt' + tryC.toString()] = testRes;
-      var exNum = parseInt(this.currentExercise) + 1;
-      if (count > logRecord['Exercise' + exNum + '_Highest']) {
-        logRecord['Exercise' + exNum + '_Highest'] = count;
-      }
-      logRecord['Exercise' + exNum].push(exer);
-      var end = new Date;
-      logRecord['Exercise' + exNum + '_Time'].push(end);
-
-      $("#percentage").text("Correctness: " + exerciseLog.numberOfSteps + " / " + (exerciseLog.numberOfSteps + exerciseLog.errorsCount));
-      $("#percentage").show();
-      $("#testResults").show();
-      window.scrollTo(0, document.body.scrollHeight);
-      $('#container').scrollTop($('#container').prop("scrollHeight"));
-      if (exerciseLog.numberOfSteps > 0)
-        return exerciseLog.numberOfSteps / (exerciseLog.numberOfSteps + exerciseLog.errorsCount);
-      else
-        return 0;
     }
+    this.jsav.umsg('Transformation verified against the original grammar.');
+    $("#testResults").empty();
+    $("#testResults").append("<tr><td>Number of incorrect steps</td><td>Error Messages</td></tr>");
+    var count = 0;
+    var testRes = [];
+    if (exerciseLog.errorsCount != 0) {
+      $("#testResults").append("<tr><td>" + exerciseLog.errorsCount + "</td><td>" + exerciseLog.errorMessages[0]);
+      for (i = 1; i < exerciseLog.errorMessages.length; i++) {
+        $("#testResults").append("<tr><td>" + "</td><td>" + exerciseLog.errorMessages[i]);
+      }
+    }
+    var exer = {};
+    exer['Attempt' + tryC.toString()] = testRes;
+    var exNum = parseInt(this.currentExercise) + 1;
+    if (count > logRecord['Exercise' + exNum + '_Highest']) {
+      logRecord['Exercise' + exNum + '_Highest'] = count;
+    }
+    logRecord['Exercise' + exNum].push(exer);
+    var end = new Date;
+    logRecord['Exercise' + exNum + '_Time'].push(end);
+
+    $("#percentage").text("Correctness: " + exerciseLog.numberOfSteps + " / " + (exerciseLog.numberOfSteps + exerciseLog.errorsCount));
+    $("#percentage").show();
+    $("#testResults").show();
+    window.scrollTo(0, document.body.scrollHeight);
+    $('#container').scrollTop($('#container').prop("scrollHeight"));
+    if (exerciseLog.numberOfSteps > 0)
+      return exerciseLog.numberOfSteps / (exerciseLog.numberOfSteps + exerciseLog.errorsCount);
+    else
+      return 0;
   } else { //Writing grammar exercise
     tryC++;
     var productions = _.filter(arr, function (x) {
@@ -372,6 +461,13 @@ controllerProto.updateExercise = function (id) {
     this.grammar = exercise.exerciseGrammarObject;
     this.grammar.show();
     arr = this.grammar.getProductions();
+    if ($('h1').attr('id') === 'transformation') {
+      this.transformationOriginal = copyTransformationRows(arr);
+      this.transformationStart = arr.length ? arr[0][0] : null;
+      this.transformationTarget = null;
+      this.NoLambda = this.NoUnit = this.NoUseless = this.grammerInChomskey = false;
+      $('#nextStep').prop('disabled', false);
+    }
   }
 
   $(".links").removeClass("currentExercise");
@@ -694,6 +790,10 @@ var transformGrammar = function (jsav, grammar) {
     alert('No grammar.');
     return;
   }
+  var original = exerciseController.transformationOriginal || copyTransformationRows(productions);
+  exerciseController.transformationStart = original[0][0];
+  exerciseController.transformationTarget = buildTransformationTarget(original);
+  exerciseController.grammar = grammar;
   // apply each transformation to the original grammar to find which step to start with
   var noLambda = removeLambda(productions);
   var noUnit = removeUnit(productions);
@@ -722,6 +822,7 @@ var transformGrammar = function (jsav, grammar) {
   } else {
     backup = null;
     jsav.umsg('Grammar already in Chomsky Normal Form.');
+    exerciseController.NoLambda = exerciseController.NoUnit = exerciseController.NoUseless = true;
     exerciseController.grammerInChomskey = true;
     return true;
   }
@@ -732,6 +833,7 @@ var transformGrammar = function (jsav, grammar) {
 };
 
 var interactableLambdaTransform = function (jsav, grammar, noLambda) {
+  exerciseController.grammar = grammar;
   var productions = grammar.getProductions();
   startParse(grammar);
   $('.jsavcontrols').hide();
@@ -785,7 +887,7 @@ var interactableLambdaTransform = function (jsav, grammar, noLambda) {
         tGrammar = tempG;
         layoutTable(tGrammar, 2);
         //tGrammar = jsav.ds.matrix(tArr, {left: "50px", relativeTo: m, anchor: "right top", myAnchor: "left top"});
-        tGrammar.click(removeLambdaHandler);
+        tGrammar.click(transformationAction(removeLambdaHandler));
       } else {
         alert('This production should not be deleted.');
         exerciseLog.errorMessages.push("Removing a production that is not a lambda production");
@@ -824,7 +926,7 @@ var interactableLambdaTransform = function (jsav, grammar, noLambda) {
       tGrammar = tempG;
       layoutTable(tGrammar, 2);
       //tGrammar = jsav.ds.matrix(tArr, {left: "50px", relativeTo: m, anchor: "right top", myAnchor: "left top"});
-      tGrammar.click(removeLambdaHandler);
+      tGrammar.click(transformationAction(removeLambdaHandler));
     }
     if (tArr.length - 1 === transformed.length && !_.find(tArr, function (x) {
         return x[2] === emptystring
@@ -837,7 +939,11 @@ var interactableLambdaTransform = function (jsav, grammar, noLambda) {
         localStorage['grammar'] = transformed;
         window.open('grammarTest.html', '');
       }
-      arr = tArr;
+      tArr = orderTransformationRows(tArr, exerciseController.transformationStart);
+      arr = copyTransformationRows(tArr);
+      exerciseController.NoLambda = true;
+      var nextGrammar = transformationMatrix(jsav, tArr);
+      exerciseController.grammar = nextGrammar;
       lastRow = arr.length - 1;
       // check which step to proceed to
       if (!tArr[0][0]) {
@@ -847,15 +953,15 @@ var interactableLambdaTransform = function (jsav, grammar, noLambda) {
       var strT = _.map(tArr, function (x) {
         return x.join('')
       });
-      var noUnit = removeUnit(strT);
+      var noUnit = removeUnit(tArr);
       if (!checkTransform(strT, noUnit)) {
-        interactableUnitTransform(grammar, noUnit);
+        interactableUnitTransform(jsav, nextGrammar, noUnit);
         return;
       }
       var noUseless = removeUseless(tArr);
       if (!checkTransform(strT, noUseless)) {
         exerciseController.NoUnit = true;
-        interactableUselessTransform(grammar, noUseless);
+        interactableUselessTransform(jsav, nextGrammar, noUseless);
         return;
       }
       var fullChomsky = convertToChomsky(tArr);
@@ -863,7 +969,7 @@ var interactableLambdaTransform = function (jsav, grammar, noLambda) {
         exerciseController.NoLambda = true;
         exerciseController.NoUnit = true;
         exerciseController.NoUseless = true;
-        interactableChomsky(grammar, fullChomsky);
+        interactableChomsky(jsav, nextGrammar, fullChomsky);
         return;
       } else {
         jsav.umsg("Grammar transformation finished.");
@@ -878,9 +984,9 @@ var interactableLambdaTransform = function (jsav, grammar, noLambda) {
     tGrammar = jsav.ds.matrix(tArr);
     layoutTable(tGrammar, 2);
     //tGrammar = jsav.ds.matrix(tArr, {left: "50px", relativeTo: m, anchor: "right top", myAnchor: "left top"});
-    tGrammar.click(removeLambdaHandler);
+    tGrammar.click(transformationAction(removeLambdaHandler));
   };
-  m.click(findLambdaHandler);
+  grammar.click(transformationAction(findLambdaHandler));
   jsav.umsg("Removing " + emptystring + "-productions: Select variables that derive " + emptystring + ".");
 };
 
@@ -998,9 +1104,15 @@ var interactableUnitTransform = function (jsav, grammar, noUnit) {
     if (tArr.length === noUnit.length && !_.find(tArr, function (x) {
         return x[2].length === 1 && variables.indexOf(x[2]) !== -1
       })) {
+      tArr = orderTransformationRows(tArr, exerciseController.transformationStart);
+      var nextGrammar = transformationMatrix(jsav, tArr);
+      nextGrammar.layout();
+      this.clear();
+      exerciseController.grammar = nextGrammar;
+      arr = copyTransformationRows(tArr);
       alert("All Unit productions are removed.")
       exerciseController.NoUnit = true;
-      if (!grammar.value(0, 0)) { //check to see if there is a start variable
+      if (!tArr.length) { //check to see if there is a start variable
         jsav.umsg("Null start variable; transformation finished.");
         return;
       }
@@ -1011,16 +1123,17 @@ var interactableUnitTransform = function (jsav, grammar, noUnit) {
       modelDFA.clear();
       grammar.clear();
       if (!checkTransform(strT, noUseless)) {
-        interactableUselessTransform(jsav, this, noUseless);
+        interactableUselessTransform(jsav, nextGrammar, noUseless);
         return;
       }
-      var fullChomsky = convertToChomsky(tArr);
+      exerciseController.NoUseless = true;
+      var fullChomsky = convertToChomsky(copyTransformationRows(tArr));
       if (exerciseController.testChomskey && !checkTransform(strT, fullChomsky)) {
-        this.element.remove(); //clear the existing matrix
+        nextGrammar.element.remove(); //clear the existing matrix
         exerciseController.NoLambda = true;
         exerciseController.NoUnit = true;
         exerciseController.NoUseless = true;
-        interactableChomsky(jsav, this, fullChomsky);
+        interactableChomsky(jsav, nextGrammar, fullChomsky);
         return;
       } else {
         jsav.umsg("Grammar transformation finished.");
@@ -1030,17 +1143,19 @@ var interactableUnitTransform = function (jsav, grammar, noUnit) {
   // transition from creating VDG to modifying the grammar
   var continueUnit = function () {
     jsav.umsg('Modify the grammar to remove unit productions. Click on unit productions to remove them and click on the empty row to add new productions.');
-    var tGrammar = new GrammarMatrix(jsav, grammar.getProductions());
+    var tGrammar = transformationMatrix(jsav, grammar.getProductions());
     tGrammar.layout();
     //tGrammar = jsav.ds.matrix(tArr, {top: "50px", relativeTo: modelDFA, anchor: "left bottom", myAnchor: "left top"});
-    tGrammar.click(removeUnitHandler);
+    exerciseController.grammar = tGrammar;
+    tGrammar.click(transformationAction(removeUnitHandler));
     //$('.jsavcanvas').height(modelDFA.element.height() + 150 + tGrammar.element.height());
   };
   jsav.umsg('Removing unit productions: Complete unit production visualization by adding edges to indicate rules between variables.');
-  modelDFA.click(unitVdgHandler);
+  modelDFA.click(transformationAction(unitVdgHandler));
 };
 
 var interactableUselessTransform = function (jsav, grammar, noUseless) {
+  exerciseController.grammar = grammar;
   var productions = grammar.getProductions();
   startParse(grammar);
   //$('.jsavcontrols').hide();
@@ -1107,13 +1222,17 @@ var interactableUselessTransform = function (jsav, grammar, noUseless) {
       var strT = _.map(tArr, function (x) {
         return x.join('')
       });
-      var fullChomsky = convertToChomsky(tArr);
+      tArr = orderTransformationRows(this.getProductions(), exerciseController.transformationStart);
+      var nextGrammar = transformationMatrix(jsav, tArr);
+      exerciseController.grammar = nextGrammar;
+      arr = copyTransformationRows(tArr);
+      var fullChomsky = convertToChomsky(copyTransformationRows(tArr));
       this.element.remove();
       if (exerciseController.testChomskey && !checkTransform(strT, fullChomsky)) {
         exerciseController.NoLambda = true;
         exerciseController.NoUnit = true;
         exerciseController.NoUseless = true;
-        interactableChomsky(jsav, this, fullChomsky);
+        interactableChomsky(jsav, nextGrammar, fullChomsky);
         return;
       } else {
         jsav.umsg("Grammar transformation finished.");
@@ -1220,7 +1339,7 @@ var interactableUselessTransform = function (jsav, grammar, noUseless) {
         modelDFA.addNode(da[i]);
       }
       modelDFA.layout();
-      modelDFA.click(uselessVdgHandler);
+      modelDFA.click(transformationAction(uselessVdgHandler));
       jsav.umsg('Complete dependency graph by adding edges between variables. Variables that predicate terminals: [' + builtDeriveSet + ']')
     } else //No need for the graph. Skip this step and continue (this is the special case)
       continueUselessSecond();
@@ -1232,14 +1351,15 @@ var interactableUselessTransform = function (jsav, grammar, noUseless) {
     //layoutTable(tGrammar, 2);
     //tGrammar = jsav.ds.matrix(tArr, {top: "50px", relativeTo: modelDFA, anchor: "left bottom", myAnchor: "left top"});
     grammar.element.off();
-    grammar.click(removeUselessHandler);
+    grammar.click(transformationAction(removeUselessHandler));
   };
   jsav.umsg('Removing useless productions: Select variables that derive terminals.');
   grammar.element.off();
-  grammar.click(findDeriveHandler);
+  grammar.click(transformationAction(findDeriveHandler));
 };
 
 var interactableChomsky = function (jsav, grammar, fullChomsky) {
+  exerciseController.grammar = grammar;
   var productions = grammar.getProductions();
   startParse(grammar);
   // array holding the productions
@@ -1282,26 +1402,28 @@ var interactableChomsky = function (jsav, grammar, fullChomsky) {
     }
     if (sliceIn.length > 0) {
       tArr = tArr.slice(0, index + 1).concat(sliceIn).concat(tArr.slice(index + 1));
-      var tempG = new GrammarMatrix(jsav, _.map(tArr, function (x) {
+      var tempG = transformationMatrix(jsav, _.map(tArr, function (x) {
         return [x[0], x[1], x[2].join('')];
       }));
       tGrammar.clear();
       tGrammar = tempG;
       tGrammar.layout();
-      tGrammar.click(chomskyHandler);
+      exerciseController.grammar = tGrammar;
+      tGrammar.click(transformationAction(chomskyHandler));
       for (var i = 0; i < sliceIn.length + 1; i++) {
         tGrammar.highlight(index + i);
       }
     } else if (_.find(tArr.concat(sliceIn), function (x) {
         return x[0] === tempB;
       })) { //the rule already added before
-      var tempG = new GrammarMatrix(jsav, _.map(tArr, function (x) {
+      var tempG = transformationMatrix(jsav, _.map(tArr, function (x) {
         return [x[0], x[1], x[2].join('')];
       }));
       tGrammar.clear();
       tGrammar = tempG;
       tGrammar.layout();
-      tGrammar.click(chomskyHandler);
+      exerciseController.grammar = tGrammar;
+      tGrammar.click(transformationAction(chomskyHandler));
       tGrammar.highlight(index);
     } else {
       // replace variables
@@ -1315,40 +1437,43 @@ var interactableChomsky = function (jsav, grammar, fullChomsky) {
       } else {
         tArr.splice(index + 1, 0, [tempD, arrow, temp2]);
         varCounter++;
-        var tempG = new GrammarMatrix(jsav, _.map(tArr, function (x) {
+        var tempG = transformationMatrix(jsav, _.map(tArr, function (x) {
           return [x[0], x[1], x[2].join('')];
         }));
         tGrammar.clear();
         tGrammar = tempG;
         tGrammar.layout();
-        tGrammar.click(chomskyHandler);
+        exerciseController.grammar = tGrammar;
+        tGrammar.click(transformationAction(chomskyHandler));
         tGrammar.highlight(index);
         tGrammar.highlight(index + 1);
       }
     }
     jsav.umsg('Converted.');
-    exerciseController.grammerInChomskey = true;
+    exerciseController.grammerInChomskey = false;
     exerciseLog.numberOfSteps++;
     if (checkTransform(tArr.map(function (x) {
         return "" + x[0] + arrow + x[2].join('')
       }), fullChomsky)) {
+      exerciseController.grammerInChomskey = true;
       tGrammar.jsav.umsg('All productions completed.');
       tGrammar.element.off();
       confirm('All productions completed.');
       tGrammar.unhighlight(i);
     }
   };
-  tGrammar = new GrammarMatrix(jsav, grammar.getProductions());
+  tGrammar = transformationMatrix(jsav, grammar.getProductions());
   tGrammar.layout();
   //tGrammar = jsav.ds.matrix(_.map(tArr,function(x){return [x[0], x[1], x[2].join('')];}), {left: "50px", relativeTo: m, anchor: "right top", myAnchor: "left top"});
-  tGrammar.click(chomskyHandler);
+  exerciseController.grammar = tGrammar;
+  tGrammar.click(transformationAction(chomskyHandler));
 
   jsav.umsg('Converting to Chomsky Normal Form: convert productions of the grammar on the right by clicking on them.');
 };
 
-var removeLambda = function () {
+var removeLambda = function (input, silent) {
   var derivers = {}; // variables that derive lambda
-  var productions = _.map(_.filter(arr, function (x) {
+  var productions = _.map(_.filter(input || arr, function (x) {
     return x[0];
   }), function (x) {
     return x.slice();
@@ -1362,7 +1487,7 @@ var removeLambda = function () {
       break;
     }
   };
-  if (productions[0][0] in derivers) {
+  if (!silent && productions[0][0] in derivers) {
     alert('The start variable derives ' + emptystring + '.');
   }
   var transformed = [];
@@ -1454,12 +1579,13 @@ if (isGeneratorSupported()) {
 }
 
 // remove unit productions
-var removeUnit = function () {
-  var productions = _.map(_.filter(arr, function (x) {
+var removeUnit = function (input) {
+  var productions = _.map(_.filter(input || arr, function (x) {
     return x[0];
   }), function (x) {
     return x.slice();
   });
+  var start = productions.length ? productions[0][0] : null;
   var pDict = {};
   // a dictionary mapping left sides to right sides
   for (var i = 0; i < productions.length; i++) {
@@ -1480,6 +1606,9 @@ var removeUnit = function () {
   productions = _.filter(productions, function (x) {
     return !(x[2].length === 1 && variables.indexOf(x[2]) !== -1);
   });
+  productions = _.filter(productions, function (r) { return r[0] === start; }).concat(
+    _.filter(productions, function (r) { return r[0] !== start; }));
+  if (!_.some(productions, function (r) { return r[0] === start; })) productions = [];
   var ret = _.map(productions, function (x) {
     return x.join('');
   });
