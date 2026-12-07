@@ -2007,7 +2007,8 @@ $(document).ready(function () {
         lastRow = arr.length - 1;
         // check which step to proceed to
         if (!tArr[0][0]) {
-          jsav.umsg("Null start variable; transformation finished.");
+          if (modelDFA) modelDFA.hide();
+          jsav.umsg("The language is empty; transformation completed with an empty grammar.");
           return;
         }
         var strT = _.map(tArr, function(x) {return x.join('')});
@@ -2074,9 +2075,10 @@ $(document).ready(function () {
     }
     modelDFA.layout();
     var unitProductions = _.filter(productions, function(x) {
-      // return x[2].length === 1 && variables.indexOf(x[2]) !== -1;
-      return x[2].length === 1 && variables.indexOf(x[2]) !== -1;
+      return x[2].length === 1 && variables.indexOf(x[2]) !== -1 && x[0] !== x[2];
     });
+    // Dependency graphs represent distinct, non-reflexive unit relations.
+    unitProductions = _.uniq(unitProductions, false, function (r) { return r[0] + arrow + r[2]; });
     selectedNode = null;
     // handler for the VDG for adding transitions
     var unitVdgHandler = function () {
@@ -2165,7 +2167,8 @@ $(document).ready(function () {
         arr = tArr;
         lastRow = arr.length - 1;
         if (!tArr[0][0]) {
-          jsav.umsg("Null start variable; transformation finished.");
+          if (modelDFA) modelDFA.hide();
+          jsav.umsg("The language is empty; transformation completed with an empty grammar.");
           return;
         }
         var strT = _.map(tArr, function(x) {return x.join('')});
@@ -2185,7 +2188,7 @@ $(document).ready(function () {
     };
     // transition from creating VDG to modifying the grammar
     var continueUnit = function () {
-      jsav.umsg('Modify the grammar to remove unit productions. Click on unit productions to remove them and click on the empty row to add new productions.');
+      jsav.umsg('Modify the grammar to remove unit productions. Click on unit productions to remove them and click on the empty row to add new productions. Self-unit rules can be removed directly without drawing a loop.');
       tGrammar = jsav.ds.matrix(tArr);
       layoutTable(tGrammar, 2);
       //tGrammar = jsav.ds.matrix(tArr, {top: "50px", relativeTo: modelDFA, anchor: "left bottom", myAnchor: "left top"});
@@ -2193,7 +2196,11 @@ $(document).ready(function () {
       //$('.jsavcanvas').height(modelDFA.element.height() + 150 + tGrammar.element.height());
     };
     jsav.umsg('Removing unit productions: Complete unit production visualization by adding edges to indicate rules between variables.');
-    modelDFA.click(unitVdgHandler);
+    if (unitProductions.length) modelDFA.click(unitVdgHandler);
+    else {
+      modelDFA.hide();
+      continueUnit();
+    }
   };
 
   var interactableUselessTransform = function (noUseless) {
@@ -2212,6 +2219,18 @@ $(document).ready(function () {
         break;
       }
     };
+    if (!Object.keys(derivers).length) {
+      arr = [['', arrow, '']];
+      lastRow = 0;
+      m = init();
+      if (modelDFA) modelDFA.hide();
+      $('#emptyGrammarExport').remove();
+      $('<button>', {type: 'button', id: 'emptyGrammarExport', text: 'Export Empty Grammar'})
+        .insertAfter('#backbutton').on('click', function () { exportTransformedGrammar([]); });
+      $('#backbutton').one('click.emptyGrammar', function () { $('#emptyGrammarExport').remove(); });
+      jsav.umsg('No variables derive terminal strings. The language is empty; transformation completed with an empty grammar.');
+      return;
+    }
     var builtDeriveSet = [];      // set of terminal-deriving variables, for the user to create
     // handler for the table for finding terminal-deriving variables
     var findDeriveHandler = function (index) {
@@ -2263,7 +2282,8 @@ $(document).ready(function () {
         arr = tArr;
         lastRow = arr.length - 1;
         if (!tArr[0][0]) {
-          jsav.umsg("Null start variable; transformation finished.");
+          if (modelDFA) modelDFA.hide();
+          jsav.umsg("The language is empty; transformation completed with an empty grammar.");
           return;
         }
         var strT = _.map(tArr, function(x) {return x.join('')});
@@ -2343,32 +2363,18 @@ $(document).ready(function () {
       //$(m.element).css("margin-left", "50px")
       //modelDFA = jsav.ds.graph({left: "50px", relativeTo: m, anchor: "right top", myAnchor: "left top", layout: "layered", directed: true});
       var da = Object.keys(derivers);
-       /*
-    What if the grammar has no DG. All nodes are go to terminals only. (Special case)
-    */
-   var onlyTerminalsExist = true;
-   for(var variableIndex = 0; variableIndex < da.length; variableIndex++){
-    var variable = da[variableIndex];
-    var variableProductions = _.filter(productions,function(x){ return x[0] == variable;});
-    for(var ruleIndex = 0; ruleIndex < variableProductions.length; ruleIndex++){
-      var rule = variableProductions[ruleIndex];
-      if(_.filter(rule[2], function(x){return variables.indexOf(x) >= 0}).length !== 0){
-        onlyTerminalsExist = false;
-        break;
+      // Self dependencies do not add reachability edges.
+      if (tCount > 0) {
+        modelDFA = jsav.ds.graph({layout: "layered", directed: true});
+        for (var i = 0; i < da.length; i++) {
+          modelDFA.addNode(da[i]);
+        }
+        modelDFA.layout();
+        modelDFA.click(uselessVdgHandler);
+        jsav.umsg('Complete dependency graph by adding edges between variables. Variables that predicate terminals: [' + builtDeriveSet + ']');
+      } else {
+        continueUselessSecond();
       }
-    }
-  }
-  if(!onlyTerminalsExist){
-    modelDFA = jsav.ds.graph({layout: "layered", directed: true});
-      for (var i = 0; i < da.length; i++) {
-        modelDFA.addNode(da[i]);
-      }
-      modelDFA.layout();
-      modelDFA.click(uselessVdgHandler);
-      jsav.umsg('Complete dependency graph by adding edges between variables. Variables that predicate terminals: [' + builtDeriveSet + ']')
-    }
-    else
-      continueUselessSecond();
     };
     // transition from VDG to removing useless productions
     var continueUselessSecond = function () {

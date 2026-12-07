@@ -30,7 +30,8 @@ function transformationMatrix(jsav, rows) {
   var effectsOff = $.fx.off;
   try {
     $.fx.off = true;
-    var matrix = new GrammarMatrix(jsav, rows);
+    var matrix = rows.length ? new GrammarMatrix(jsav, rows) :
+      new GrammarMatrix(jsav, null, {style: 'table', center: true, visible: true});
     matrix.element.show();
     matrix.layout();
     return matrix;
@@ -94,6 +95,9 @@ function normalizedTransformationRules(rows) {
 controllerProto.validateTransformationResult = function () {
   if (!this.transformationTarget) return 'Start and complete the grammar transformation first.';
   var rows = copyTransformationRows(this.grammar.getProductions());
+  if (!rows.length && !this.transformationTarget.length) {
+    return this.transformationEmptyComplete ? null : 'Complete the empty-language transformation first.';
+  }
   if (!rows.length || rows[0][0] !== this.transformationStart) {
     return 'Keep the original start variable ' + this.transformationStart + ' as the first left side.';
   }
@@ -192,7 +196,9 @@ controllerProto.startTesting = function () {
       $('#testResults').empty().hide();
       return 0;
     }
-    this.jsav.umsg('Transformation verified against the original grammar.');
+    this.jsav.umsg(this.transformationTarget.length ?
+      'Transformation verified against the original grammar.' :
+      'The language is empty; transformation verified with no productions.');
     $("#testResults").empty();
     $("#testResults").append("<tr><td>Number of incorrect steps</td><td>Error Messages</td></tr>");
     var count = 0;
@@ -369,6 +375,7 @@ controllerProto.toExercise = function (button) {
 // the function that really changes the problem displayed
 // called by toExercise
 controllerProto.updateExercise = function (id) {
+  $('#finishEmptyGrammar').remove();
   var escapeAlt = function(text) {
     if (!text) return "";
     return String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -465,6 +472,7 @@ controllerProto.updateExercise = function (id) {
       this.transformationOriginal = copyTransformationRows(arr);
       this.transformationStart = arr.length ? arr[0][0] : null;
       this.transformationTarget = null;
+      this.transformationEmptyComplete = false;
       this.NoLambda = this.NoUnit = this.NoUseless = this.grammerInChomskey = false;
       $('#nextStep').prop('disabled', false);
     }
@@ -1020,7 +1028,9 @@ var interactableUnitTransform = function (jsav, grammar, noUnit) {
     modelDFA.addNode(v[i]);
   }
   modelDFA.layout();
-  var unitProductions = grammar.getUnitProductions();
+  var unitProductions = _.uniq(grammar.getUnitProductions().filter(function (r) {
+    return r[0] !== r[2];
+  }), false, function (r) { return r[0] + arrow + r[2]; });
   var selectedNode = null;
   // handler for the VDG for adding transitions
   var unitVdgHandler = function () {
@@ -1069,6 +1079,8 @@ var interactableUnitTransform = function (jsav, grammar, noUnit) {
     if (this.value(index, 0)) {
       // delete production
       if (this.value(index, 2).length === 1 && variables.indexOf(this.value(index, 2)) !== -1) {
+        // The skipped reflexive graph edge earns its step when removed.
+        if (this.value(index, 0) === this.value(index, 2)) exerciseLog.numberOfSteps++;
         this.removeProduction(index);
       } else {
         alert('This production should not be deleted.');
@@ -1112,8 +1124,10 @@ var interactableUnitTransform = function (jsav, grammar, noUnit) {
       arr = copyTransformationRows(tArr);
       alert("All Unit productions are removed.")
       exerciseController.NoUnit = true;
-      if (!tArr.length) { //check to see if there is a start variable
-        jsav.umsg("Null start variable; transformation finished.");
+      if (!tArr.length) {
+        grammar.clear();
+        modelDFA.clear();
+        completeEmptyTransformation(jsav, nextGrammar);
         return;
       }
       var strT = _.map(tArr, function (x) {
@@ -1142,7 +1156,7 @@ var interactableUnitTransform = function (jsav, grammar, noUnit) {
   };
   // transition from creating VDG to modifying the grammar
   var continueUnit = function () {
-    jsav.umsg('Modify the grammar to remove unit productions. Click on unit productions to remove them and click on the empty row to add new productions.');
+    jsav.umsg('Modify the grammar to remove unit productions. Click on unit productions to remove them and click on the empty row to add new productions. Self-unit rules can be removed directly without drawing a loop.');
     var tGrammar = transformationMatrix(jsav, grammar.getProductions());
     tGrammar.layout();
     //tGrammar = jsav.ds.matrix(tArr, {top: "50px", relativeTo: modelDFA, anchor: "left bottom", myAnchor: "left top"});
@@ -1151,8 +1165,23 @@ var interactableUnitTransform = function (jsav, grammar, noUnit) {
     //$('.jsavcanvas').height(modelDFA.element.height() + 150 + tGrammar.element.height());
   };
   jsav.umsg('Removing unit productions: Complete unit production visualization by adding edges to indicate rules between variables.');
-  modelDFA.click(transformationAction(unitVdgHandler));
+  if (unitProductions.length) modelDFA.click(transformationAction(unitVdgHandler));
+  else {
+    modelDFA.hide();
+    continueUnit();
+  }
 };
+
+function completeEmptyTransformation(jsav, grammar) {
+  grammar.clear();
+  exerciseController.grammar = transformationMatrix(jsav, []);
+  exerciseController.transformationEmptyComplete = true;
+  exerciseController.NoLambda = exerciseController.NoUnit = exerciseController.NoUseless = true;
+  exerciseController.grammerInChomskey = true;
+  arr = [];
+  $('#finishEmptyGrammar').remove();
+  jsav.umsg('The language is empty; transformation completed with an empty grammar.');
+}
 
 var interactableUselessTransform = function (jsav, grammar, noUseless) {
   exerciseController.grammar = grammar;
@@ -1170,6 +1199,17 @@ var interactableUselessTransform = function (jsav, grammar, noUseless) {
       break;
     }
   };
+  if (!Object.keys(derivers).length) {
+    grammar.element.off();
+    jsav.umsg('No variables derive terminal strings. The language is empty. Finish by removing the nonproductive grammar.');
+    $('#finishEmptyGrammar').remove();
+    $('<button>', {type: 'button', id: 'finishEmptyGrammar', text: 'Finish Empty Grammar'})
+      .insertAfter('#nextStep').on('click', transformationAction(function () {
+        exerciseLog.numberOfSteps++;
+        completeEmptyTransformation(jsav, grammar);
+      }));
+    return;
+  }
   var builtDeriveSet = []; // set of terminal-deriving variables, for the user to create
   // handler for the table for finding terminal-deriving variables
   var findDeriveHandler = function (index) {
@@ -1215,8 +1255,8 @@ var interactableUselessTransform = function (jsav, grammar, noUseless) {
       alert('Grammar has no more useless productions.');
       exerciseController.NoUseless = true;
       exerciseLog.numberOfSteps++;
-      if (!tArr[0][0]) {
-        jsav.umsg("Null start variable; transformation finished.");
+      if (!tArr.length || !tArr[0][0]) {
+        completeEmptyTransformation(jsav, this);
         return;
       }
       var strT = _.map(tArr, function (x) {
@@ -1313,24 +1353,8 @@ var interactableUselessTransform = function (jsav, grammar, noUseless) {
   // transition from finding terminal-deriving variables to creating the VDG
   var continueUseless = function () {
     var da = Object.keys(derivers);
-    /*
-    What if the grammar has no DG. All nodes are go to terminals only. (Special case)
-    */
-    for (var variableIndex = 0; variableIndex < da.length; variableIndex++) {
-      var variable = da[variableIndex];
-      var onlyTerminalsExist = true;
-      var variableProductions = grammar.getProductionsForSpecificVariable(variable);
-      for (var ruleIndex = 0; ruleIndex < variableProductions.length; ruleIndex++) {
-        var rule = variableProductions[ruleIndex];
-        if (_.filter(rule[2], function (x) {
-            return variables.indexOf(x) >= 0
-          }).length !== 0) {
-          onlyTerminalsExist = false;
-          break;
-        }
-      }
-    }
-    if (!onlyTerminalsExist) { //The graph will be used as there will be some links. Work as normal(No special case)
+    // The number of required edges already excludes self dependencies.
+    if (tCount > 0) {
       modelDFA = jsav.ds.graph({
         layout: "layered",
         directed: true
@@ -1350,7 +1374,11 @@ var interactableUselessTransform = function (jsav, grammar, noUseless) {
     //tGrammar = jsav.ds.matrix(tArr);
     //layoutTable(tGrammar, 2);
     //tGrammar = jsav.ds.matrix(tArr, {top: "50px", relativeTo: modelDFA, anchor: "left bottom", myAnchor: "left top"});
-    grammar.element.off();
+    // Use the same productive-only rows as tArr, so click indices and the
+    // completed grammar agree after nonproductive rules were filtered out.
+    grammar.clear();
+    grammar = transformationMatrix(jsav, copyTransformationRows(tArr));
+    exerciseController.grammar = grammar;
     grammar.click(transformationAction(removeUselessHandler));
   };
   jsav.umsg('Removing useless productions: Select variables that derive terminals.');
