@@ -440,7 +440,7 @@ def create_exercise_widget(module_data, mod_name, config):
     
     widget_id = f"exercise_widget_{mod_name.replace(' ', '_').replace('-', '_')}"
     
-    widget_html = f'''
+    widget_html = rf'''
 <div id="exercise-summary-widget" style="border: 2px solid #0056b3; padding: 10px 15px; margin: 15px 0; background-color: #f8f9fa; border-radius: 8px;">
     <div id="{widget_id}-header" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between;" onclick="toggleExerciseWidget('{widget_id}')">
         <div style="display: flex; align-items: center;">
