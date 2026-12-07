@@ -12,6 +12,7 @@
 $(document).ready(function () {
   "use strict";
   var av_name = "MembershipFS";
+  PIFRAMES.load(av_name, function () {
   var av = new JSAV(av_name,);
   var Frames = PIFRAMES.init(av_name);
   // Load the config object with interpreter and code created by odsaUtils.js
@@ -112,4 +113,5 @@ $(document).ready(function () {
   // Frame 24
   av.umsg("Congratulations! Frameset completed.");
   av.recorded();
+  });
 });

@@ -12,6 +12,7 @@
 $(document).ready(function () {
   "use strict";
   var av_name = "RemoveUnitFS";
+  PIFRAMES.load(av_name, function () {
   var av = new JSAV(av_name);
   var Frames = PIFRAMES.init(av_name);
 
@@ -260,4 +261,5 @@ $(document).ready(function () {
   // Frame 28
   av.umsg("Congratulations! Frameset completed.");
   av.recorded();
+  });
 });

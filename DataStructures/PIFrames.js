@@ -814,11 +814,52 @@
       return skip_to;
     },
 
+    // Preload before recording a frameset. init/getQuestions can then remain
+    // synchronous for the frame-building API without blocking the main thread.
+    questionData: {},
+    load(av_name, build) {
+      var frames = this;
+      var container = document.getElementById(av_name);
+      var status = document.createElement('p');
+      status.className = 'piframes-load-status';
+      status.setAttribute('role', 'status');
+      container.before(status);
+      container.setAttribute('aria-busy', 'true');
+      container.setAttribute('inert', '');
+      function attempt() {
+        status.textContent = 'Loading questions…';
+        status.setAttribute('role', 'status');
+        var source = Array.from(document.scripts).find(function (script) {
+          return new URL(script.src || location.href).pathname.endsWith('/' + av_name + '.js');
+        });
+        if (!source) { failed(); return; }
+        var url = new URL(source.src);
+        url.pathname += 'on';
+        $.ajax({url: url.href, dataType: 'json', timeout: 15000})
+          .done(function (data) {
+            if (!data || !data.translations || !data.translations.en) { failed(); return; }
+            frames.questionData[av_name] = data;
+            status.remove();
+            container.removeAttribute('aria-busy');
+            build();
+            container.removeAttribute('inert');
+            // Recording now finishes after window.load; remeasure textbook embeds.
+            $(document).trigger('odsa-content-ready');
+          }).fail(failed);
+      }
+      function failed() {
+        status.setAttribute('role', 'alert');
+        status.textContent = 'Unable to load questions. ';
+        $('<button>', {type: 'button', text: 'Retry'}).appendTo(status).on('click', attempt);
+      }
+      attempt();
+    },
+
     //passe locations parameter to move the question part
     getQuestions(av_name, locations = {top: 10, left: 5}) {
       var json_url = $('script[src*="/' + av_name + '.js"]')[0].src + "on";
-      var json_data;
-      $.ajax({
+      var json_data = this.questionData[av_name];
+      if (!json_data) $.ajax({
         url: json_url,
         dataType: "json",
         async: false,

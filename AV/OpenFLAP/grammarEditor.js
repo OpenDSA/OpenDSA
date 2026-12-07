@@ -3672,24 +3672,26 @@ $(document).ready(function () {
       var exerciseLocation = getExerciseLocation();
 		  m = init();
   		exerController = new GrammarExerciseController(jsav, m, exerciseLocation, "json");
-      exerController.load();
+      exerController.load(function () {
 
-      $('.jsavmatrix').addClass("editMode");
+        $('.jsavmatrix').addClass("editMode");
 
-      var exercise = jsav.flexercise(modelSolution, initializeGrammarExercise,
-        { feedback: "atend", grader: "finalStep", controls: $(".jsavexercisecontrols"), exerciseController: exerController });
-      exercise.reset();
+        var exercise = jsav.flexercise(modelSolution, initializeGrammarExercise,
+          { feedback: "atend", grader: "finalStep", controls: $(".jsavexercisecontrols"), exerciseController: exerController });
+        exercise.reset();
+      });
 
     }
     else if (type == "transformation") {//grammar transformation exercise
       var exerciseLocation = getExerciseLocation();
       //var exercisePath = (exerciseLocation == null)? "../exercises/Sheet_6/sheet6P3_4_5.json": exerciseLocation;
   		exerController = new GrammarExerciseController(jsav, m, exerciseLocation, "json");
-      exerController.load();
-      var exercise = jsav.flexercise(modelSolution, initializeTransformationExercise,
-        { feedback: "atend", grader: "finalStep", controls: $(".jsavexercisecontrols"), exerciseController: exerController });
-      exercise.reset();
-      $('.jsavmatrix').addClass("editMode");
+      exerController.load(function () {
+        var exercise = jsav.flexercise(modelSolution, initializeTransformationExercise,
+          { feedback: "atend", grader: "finalStep", controls: $(".jsavexercisecontrols"), exerciseController: exerController });
+        exercise.reset();
+        $('.jsavmatrix').addClass("editMode");
+      });
 
     }
     else{//this part loads a grammar from xml file. We may use it when we need to provide an exercise that requires loading grammars

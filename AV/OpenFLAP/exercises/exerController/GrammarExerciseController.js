@@ -133,54 +133,66 @@ controllerProto.init = function (jsav, m, filePath, dataType) {
   this.NoUnit = false;
   this.NoUseless = false;
 }
-controllerProto.load = function () {
-  var filePath = this.filePath;
-  var dataType = this.dataType;
-  var tests;
-
-  $.ajax({
-    url: filePath,
-    crossDomain: true,
-    dataType: dataType,
-    async: false,
-    success: function (data) {
-      tests = data;
-    }
-  });
-  this.tests = tests;
-  generateTestCase(tests, 0);
-  for (i = 0; i < this.tests.length; i++) {
-    $("#exerciseLinks").append("<a href='#' id='" + i + "' class='links'>" + (i + 1) + "</a>");
-  }
+controllerProto.load = function (onReady) {
   var proto = this;
-  $("#testTransformation").click(function () {
-    proto.testTransformation();
-  });
+  var container = document.getElementById('container');
+  var status = document.getElementById('grammar-load-status');
+  if (!status) {
+    status = document.createElement('p');
+    status.id = 'grammar-load-status';
+    container.before(status);
+  }
+  status.setAttribute('role', 'status');
+  status.textContent = 'Loading exercise data…';
+  container.setAttribute('inert', '');
+  container.setAttribute('aria-busy', 'true');
+  return $.ajax({url: proto.filePath, dataType: proto.dataType, timeout: 15000})
+    .done(function (tests) {
+      proto.tests = tests;
+      generateTestCase(tests, 0);
+      for (i = 0; i < proto.tests.length; i++) {
+        $("#exerciseLinks").append("<a href='#' id='" + i + "' class='links'>" + (i + 1) + "</a>");
+      }
+      $("#testTransformation").click(function () {
+        proto.testTransformation();
+      });
 
-  $("#nextStep").click(function () {
-    transformGrammar(proto.jsav, proto.grammar);
-    document.getElementById("nextStep").disabled = true;
-  });
+      $("#nextStep").click(function () {
+        transformGrammar(proto.jsav, proto.grammar);
+        document.getElementById("nextStep").disabled = true;
+      });
 
-  $('#testSolution').click(function () {
-    //we need to read the grammar from the grammarMatrix
-    proto.grammar = [];
-    for (var i = 0; i < arr.length; i++) {
-      if (arr[i][0] === "")
-        break;
-      proto.grammar.push(arr[i]);
-    }
-    proto.startTesting();
-  });
-  $('.links').click(function () {
-    proto.toExercise(this);
-  });
-  $('#showResult').click(function () {
-    alert(JSON.stringify(logRecord));
-  });
-  $("#testResults").hide();
-  this.updateExercise(this.currentExercise);
-}
+      $('#testSolution').click(function () {
+        //we need to read the grammar from the grammarMatrix
+        proto.grammar = [];
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i][0] === "")
+            break;
+          proto.grammar.push(arr[i]);
+        }
+        proto.startTesting();
+      });
+      $('.links').click(function () {
+        proto.toExercise(this);
+      });
+      $('#showResult').click(function () {
+        alert(JSON.stringify(logRecord));
+      });
+      $("#testResults").hide();
+      proto.updateExercise(proto.currentExercise);
+      container.removeAttribute('inert');
+      container.removeAttribute('aria-busy');
+      status.remove();
+      if (onReady) onReady();
+      ODSA.AV.sendResizeMsg();
+    }).fail(function () {
+      status.setAttribute('role', 'alert');
+      status.textContent = 'Unable to load exercise data. ';
+      $('<button>', {type: 'button', text: 'Retry'}).appendTo(status).on('click', function () {
+        proto.load(onReady);
+      });
+    });
+};
 
 controllerProto.startTesting = function () {
   if ($('h1').attr('id') === "transformation") { //Grammar transformation exercise

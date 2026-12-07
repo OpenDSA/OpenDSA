@@ -12,6 +12,7 @@
 $(document).ready(function () {
   "use strict";
   var av_name = "AmbiguityFS";
+  PIFRAMES.load(av_name, function () {
   var av = new JSAV(av_name,);
   var Frames = PIFRAMES.init(av_name);
 
@@ -198,4 +199,5 @@ $(document).ready(function () {
   // Frame 22
   av.umsg("Congratulations! Frameset completed.");
   av.recorded();
+  });
 });
