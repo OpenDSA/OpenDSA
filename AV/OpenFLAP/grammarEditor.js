@@ -1665,6 +1665,7 @@ $(document).ready(function () {
   // remove unit productions
   var removeUnit = function (options) {
     var productions = _.map(_.filter(arr, function(x) { return x[0];}), function(x) { return x.slice();});
+    var start = productions.length ? productions[0][0] : null;
     var pDict = {};
     // a dictionary mapping left sides to right sides
     for (var i = 0; i < productions.length; i++) {
@@ -1686,6 +1687,9 @@ $(document).ready(function () {
     productions = _.filter(productions, function(x) {
       return !(x[2].length === 1 && variables.indexOf(x[2]) !== -1);
     });
+    productions = _.filter(productions, function (r) { return r[0] === start; }).concat(
+      _.filter(productions, function (r) { return r[0] !== start; }));
+    if (!_.some(productions, function (r) { return r[0] === start; })) productions = [];
     var ret = _.map(productions, function(x) {return x.join('');});
     return ret;
   };
@@ -1955,11 +1959,18 @@ $(document).ready(function () {
 
   // Function to check to see if a step should be skipped
   // Use the same JSON row format consumed by the standalone editor.
+  var transformationStart = null;
+  function orderTransformationRows(rows, start) {
+    if (!rows.some(function (r) { return r[0] === start; })) return [];
+    return rows.filter(function (r) { return r[0] === start; }).concat(
+      rows.filter(function (r) { return r[0] && r[0] !== start; }));
+  }
   function exportTransformedGrammar(productions) {
     var rows = _.map(productions, function(production) {
       var separator = production.indexOf(arrow);
       return [production.slice(0, separator), arrow, production.slice(separator + arrow.length)];
     });
+    rows = orderTransformationRows(rows, transformationStart || (rows[0] && rows[0][0]));
     localStorage.setItem('transformedGrammar', JSON.stringify(rows));
     window.open('grammarEditor.html', '');
   }
@@ -2036,6 +2047,7 @@ $(document).ready(function () {
       alert('No grammar.');
       return;
     }
+    transformationStart = productions[0][0];
     // apply each transformation to the original grammar to find which step to start with
     var noLambda = removeLambda();
     var noUnit = removeUnit();
@@ -2152,6 +2164,8 @@ $(document).ready(function () {
         if (confirmed) {
           exportTransformedGrammar(transformed);
         }
+        tArr = orderTransformationRows(tArr, transformationStart);
+        tArr.push(['', arrow, '']);
         arr = tArr;
         lastRow = arr.length - 1;
         // check which step to proceed to
@@ -2309,6 +2323,8 @@ $(document).ready(function () {
         if (confirmed) {
           exportTransformedGrammar(noUnit);
         }
+        tArr = orderTransformationRows(tArr, transformationStart);
+        tArr.push(['', arrow, '']);
         arr = tArr;
         lastRow = arr.length - 1;
         if (!tArr[0][0]) {
@@ -2405,6 +2421,8 @@ $(document).ready(function () {
         if (confirmed) {
           exportTransformedGrammar(noUseless);
         }
+        tArr = orderTransformationRows(tArr, transformationStart);
+        tArr.push(['', arrow, '']);
         arr = tArr;
         lastRow = arr.length - 1;
         if (!tArr[0][0]) {
