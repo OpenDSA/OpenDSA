@@ -61,7 +61,7 @@ Remove Useless Productions
 
 .. inlineav:: RemoveUselessFS ff
    :links: AV/PIFLA/CFL/RemoveUselessFS.css
-   :scripts: DataStructures/FLA/FA.js DataStructures/FLA/GrammarMatrix.js DataStructures/PIFrames.js AV/PIFLA/CFL/RemoveUselessFS.js
+   :scripts: DataStructures/FLA/GrammarMatrix.js DataStructures/PIFrames.js AV/PIFLA/CFL/RemoveUselessFS.js
    :output: show
    :keyword: Context-Free Grammar Transformations
 
@@ -81,7 +81,7 @@ Remove Unit Productions
 
 .. inlineav:: RemoveUnitFS ff
    :links: AV/PIFLA/CFL/RemoveUnitFS.css
-   :scripts: DataStructures/FLA/FA.js DataStructures/FLA/GrammarMatrix.js DataStructures/PIFrames.js AV/PIFLA/CFL/RemoveUnitFS.js
+   :scripts: DataStructures/FLA/GrammarMatrix.js DataStructures/PIFrames.js AV/PIFLA/CFL/RemoveUnitFS.js
    :output: show
    :keyword: Context-Free Grammar Transformations
 

@@ -12,7 +12,7 @@
 $(document).ready(function () {
   "use strict";
   var av_name = "RemoveUselessFS";
-  var av = new JSAV(av_name,);
+  var av = new JSAV(av_name);
   var Frames = PIFRAMES.init(av_name);
 
   var arrow = String.fromCharCode(8594);
@@ -132,18 +132,19 @@ $(document).ready(function () {
 
   // Frame 19
   av.umsg(Frames.addQuestion("sb"));
-  var VDG = new av.ds.FA({left: 120, top: 80, width: 300});
-  var S = VDG.addNode({value:"S", left: 0});
-  var B = VDG.addNode({value:"B", left: 50});
-  var C = VDG.addNode({value:"C", left:100});
-  var D = VDG.addNode({value:"D",left:150});
-  var E = VDG.addNode({value:"E", left:200});
+  // Variable dependencies use the graph API shared by JSAV and JSAVD3.
+  var VDG = av.ds.graph({directed: true, layout: "manual", left: 120, top: 80, width: 300, height: 50});
+  var S = VDG.addNode("S", {left: 0, top: 0});
+  var B = VDG.addNode("B", {left: 50, top: 0});
+  var C = VDG.addNode("C", {left: 100, top: 0});
+  var D = VDG.addNode("D", {left: 150, top: 0});
+  var E = VDG.addNode("E", {left: 200, top: 0});
   grammarMatrix2.highlight(0);
   av.step();
 
   // Frame 20
   av.umsg(Frames.addQuestion("bs"));
-  VDG.addEdge(S, B, {weight:" "});
+  VDG.addEdge(S, B);
   VDG.layout();
   grammarMatrix2.unhighlight(0);
   grammarMatrix2.highlight(1);
@@ -151,7 +152,7 @@ $(document).ready(function () {
 
   // Frame 21
   av.umsg(Frames.addQuestion("cb"));
-  VDG.addEdge(B, S, {weight:" "});
+  VDG.addEdge(B, S);
   grammarMatrix2.unhighlight(1);
   grammarMatrix2.highlight(3);
   VDG.layout();
@@ -159,7 +160,7 @@ $(document).ready(function () {
 
   // Frame 22
   av.umsg(Frames.addQuestion("dc"));
-  VDG.addEdge(C, B, {weight:" "});
+  VDG.addEdge(C, B);
   grammarMatrix2.unhighlight(3);
   grammarMatrix2.highlight(5);
   VDG.layout();
@@ -167,7 +168,7 @@ $(document).ready(function () {
 
   // Frame 23
   av.umsg(Frames.addQuestion("whichremove"));
-  VDG.addEdge(D, C, {weight:" "});
+  VDG.addEdge(D, C);
   grammarMatrix2.unhighlight(5);
   VDG.layout();
   av.step();
