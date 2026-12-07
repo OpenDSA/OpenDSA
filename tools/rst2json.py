@@ -462,7 +462,7 @@ def extract_sec_config(sec_json):
   '''
   sections_config = OrderedDict()
   for x in sec_json:
-    if not type(x) is OrderedDict:
+    if not isinstance(x, dict):
       continue
     sec_title = None
     for k, v in x.items():
@@ -736,7 +736,7 @@ def save_generated_config(everything_config, simple_configs):
       with open(config_path) as data_file:
         ref_config = json.load(data_file, object_pairs_hook=OrderedDict)
 
-      if options.dev_mode:
+      if args.dev_mode:
         out_fname = os.path.abspath('tools/json_xml/' + config_fname + '.json')
       else:
         out_fname = os.path.abspath('config/' + config_fname.partition('_')[0] + '_generated.json')
@@ -830,7 +830,7 @@ if __name__ == '__main__':
   if args.dev_mode:
     everything_config = sort_by_keys(everything_config)
 
-  save_generated_config(everything_config, simple_configs)
+  save_generated_config(everything_config, args.config or None)
 
   if args.dev_mode:
     reorder_orig_config()
