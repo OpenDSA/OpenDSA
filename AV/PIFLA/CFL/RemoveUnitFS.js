@@ -12,7 +12,7 @@
 $(document).ready(function () {
   "use strict";
   var av_name = "RemoveUnitFS";
-  var av = new JSAV(av_name,);
+  var av = new JSAV(av_name);
   var Frames = PIFRAMES.init(av_name);
 
   var arrow = String.fromCharCode(8594);
@@ -102,18 +102,19 @@ $(document).ready(function () {
 
   // Frame 9
   av.umsg(Frames.addQuestion("AB"));
-  var VDG = new av.ds.FA({left: 10, top: 345, width: 300});
-  var S = VDG.addNode({value:"S", left: 0, top: 0});
-  var A = VDG.addNode({value:"A", left: 50, top: 0});
-  var B = VDG.addNode({value:"B", left:100, top: 0});
-  var C = VDG.addNode({value:"C",left:25, top: 60});
-  var D = VDG.addNode({value:"D", left:75, top: 60});
+  // Variable dependencies use the graph API shared by JSAV and JSAVD3.
+  var VDG = av.ds.graph({directed: true, layout: "manual", left: 10, top: 345, width: 300, height: 120});
+  var S = VDG.addNode("S", {left: 0, top: 0});
+  var A = VDG.addNode("A", {left: 50, top: 0});
+  var B = VDG.addNode("B", {left: 100, top: 0});
+  var C = VDG.addNode("C", {left: 25, top: 60});
+  var D = VDG.addNode("D", {left: 75, top: 60});
   grammarMatrix.highlight(1);
   av.step();
 
   // Frame 10
   av.umsg(Frames.addQuestion("BC"));
-  VDG.addEdge(A, B, {weight:" "});
+  VDG.addEdge(A, B);
   grammarMatrix.unhighlight(1);
   grammarMatrix.highlight(3);
   VDG.layout();
@@ -121,7 +122,7 @@ $(document).ready(function () {
 
   // Frame 11
   av.umsg(Frames.addQuestion("CA"));
-  VDG.addEdge(B, C, {weight:" "});
+  VDG.addEdge(B, C);
   grammarMatrix.unhighlight(3);
   grammarMatrix.highlight(4);
   VDG.layout();
@@ -129,7 +130,7 @@ $(document).ready(function () {
 
   // Frame 12
   av.umsg(Frames.addQuestion("DA"));
-  VDG.addEdge(C, A, {weight:" "});
+  VDG.addEdge(C, A);
   grammarMatrix.unhighlight(4);
   grammarMatrix.highlight(7);
   VDG.layout();
@@ -137,7 +138,7 @@ $(document).ready(function () {
 
   // Frame 13
   av.umsg(Frames.addQuestion("nonunit"));
-  VDG.addEdge(D, A, {weight:" "});
+  VDG.addEdge(D, A);
   grammarMatrix.unhighlight(7);
   VDG.layout();
   av.step();
