@@ -97,7 +97,7 @@ In this statement:
    </div>
 
 Declaring and Allocating 2D Arrays
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The general syntax for declaring a two-dimensional array reference in Java is:
 

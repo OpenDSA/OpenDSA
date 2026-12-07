@@ -765,7 +765,7 @@ Because a ``HashMap`` locates entries by evaluating ``hashCode()`` and
    CampusLocation loc2 = paths.get("Bridge"); // returns null! Lookup failed!
 
 The Normalization Rule: "Normalize on Entry, Normalize on Lookup"
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 To guarantee robust, defect-free retrieval, professional software systems follow
 the **Key Normalization Rule**:
@@ -900,7 +900,7 @@ test method, we structure our test class with focused test methods that each
 verify an individual requirement.
 
 Setting Up the Test Fixture
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+"""""""""""""""""""""""""""
 
 In our test class, we declare instance fields for the locations under test and
 initialize a baseline network of connected pathways inside ``setUp()``:
@@ -927,7 +927,7 @@ initialize a baseline network of connected pathways inside ``setUp()``:
        }
 
 Verifying Standard Key Retrieval
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+""""""""""""""""""""""""""""""""
 
 To test that registered pathways correctly resolve to their assigned destinations,
 we invoke the lookup method and verify the returned object using ``isEqualTo()``:
@@ -1030,7 +1030,7 @@ present and unregistered ones are omitted:
    }
 
 Direct Map Assertions on Internal State
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+"""""""""""""""""""""""""""""""""""""""
 
 If a class provides getter access to its underlying map (or
 when inspecting a map returned by a method), AssertJ lets you assert directly on
@@ -1071,7 +1071,7 @@ exceptions.
        }
 
 Verifying Command Dispatch and Receiver State
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+"""""""""""""""""""""""""""""""""""""""""""""
 
 We verify that executing recognized command words triggers the expected state
 transitions on the receiver objects using ``isTrue()`` and ``isFalse()``:
@@ -1093,7 +1093,7 @@ transitions on the receiver objects using ``isTrue()`` and ``isFalse()``:
    }
 
 Verifying Case-Insensitive Verb Dispatch
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+""""""""""""""""""""""""""""""""""""""""
 
 We verify that the command parser normalizes verbs before map lookup so that
 commands with varying casing execute correctly:
@@ -1113,7 +1113,7 @@ commands with varying casing execute correctly:
    }
 
 Verifying Unrecognized Command Fallback
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+"""""""""""""""""""""""""""""""""""""""
 
 When an unregistered command word is encountered, the interpreter should safely
 handle the unknown token (e.g., printing an error message) without modifying

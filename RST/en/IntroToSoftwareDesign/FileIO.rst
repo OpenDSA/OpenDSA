@@ -545,7 +545,7 @@ long used with ``System.out``:
   (e.g., ``%.2f`` for two decimal places).
 
 Generating Delimited Text Files (CSV Export)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 One common application of file output is exporting data in **Comma-Separated
 Values (CSV)** format, which can be opened directly in spreadsheet applications
@@ -579,7 +579,7 @@ systems impose strict limits on how many file descriptors a single process can
 keep open concurrently.
 
 The Problem: Resource Leaks and Data Loss
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 If your code repeatedly opens files inside loops or methods without closing them,
 the program suffers a **resource leak**. Eventually, the operating system denies
