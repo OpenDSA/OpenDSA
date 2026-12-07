@@ -372,6 +372,7 @@
   }
   window.GrammarDerivationExercise = GrammarDerivationExercise;
   $(function () {
+    if (window.DerivationLoading && window.DerivationLoading.failed) return;
     // Preview is an explicit author entry point, never selected by a query flag.
     const preview = document.body.dataset.preview === 'true' && window.self === window.top;
     document.body.dataset.view = preview ? 'instructor' : 'student';
@@ -428,6 +429,7 @@
         if (!task) {
           document.getElementById('derivation-pro').hidden = true;
           importStatus.textContent = 'Choose a JSON file to begin.';
+          if (window.DerivationLoading) window.DerivationLoading.complete();
           return null;
         }
         if (preview) {
@@ -436,11 +438,13 @@
         }
         document.title = (preview ? 'Author preview: ' : '') + task.title + ' — Grammar Derivation Exercise';
         window.derivationPRO = new GrammarDerivationExercise('#derivation-pro', task, 0, {preview});
+        if (window.DerivationLoading) window.DerivationLoading.complete();
         return window.derivationPRO;
       } catch (error) {
         const panel = document.getElementById('derivation-pro');
         panel.textContent = 'Unable to start this exercise. ' + error.message;
         panel.setAttribute('role', 'alert');
+        if (window.DerivationLoading) window.DerivationLoading.fail(error.message);
         console.error(error);
         ODSA.AV.sendResizeMsg();
         return null;

@@ -12,6 +12,7 @@
 $(document).ready(function () {
   "use strict";
   var av_name = "CFLFS";
+  PIFRAMES.load(av_name, function () {
   var av = new JSAV(av_name,);
   var Frames = PIFRAMES.init(av_name);
 
@@ -70,4 +71,5 @@ av.displayInit();
   // Frame 14
   av.umsg("Congratulations! Frameset completed.");
   av.recorded();
+  });
 });
