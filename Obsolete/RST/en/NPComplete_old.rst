@@ -265,6 +265,3 @@ Next we define the problem VERTEX COVER for use in further examples.
    We conclude that K-CLIQUE is NP-hard, therefore NP-complete.
 
 .. avembed:: AV/Development/3satToClique.html ss
-
-
-

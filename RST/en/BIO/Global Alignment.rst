@@ -144,6 +144,3 @@ Exercise
    :links: AV/BIO/GExercise.css 
    :scripts: DataStructures/PIFrames.js AV/BIO/GExercise.js
    :output: show
-
-
-

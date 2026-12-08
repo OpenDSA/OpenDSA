@@ -439,6 +439,3 @@ Analysis Part 2: Why Quicksort is so good. Narrator: Daron Williams
          frameborder="0" title="Kaltura Player"></iframe>
 
          </center>
-         
-
-

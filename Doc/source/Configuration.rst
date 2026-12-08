@@ -883,5 +883,4 @@ This will generate the HTML files for each module in the book.
   Files involved:
 
     * `app/jobs/generate_course_job.rb <https://github.com/OpenDSA/OpenDSA-LTI/blob/master/app/jobs/generate_course_job.rb>`_
-    * `public/OpenDSA/tools/configure.py <https://github.com/OpenDSA/OpenDSA/blob/master/tools/configure.py>`_  
-
+    * `public/OpenDSA/tools/configure.py <https://github.com/OpenDSA/OpenDSA/blob/master/tools/configure.py>`_

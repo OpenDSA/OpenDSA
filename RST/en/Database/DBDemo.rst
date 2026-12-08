@@ -336,8 +336,3 @@ Examples on data models used
 • Omission of data will lead to creation of faulty reports and produce incorrect results.
 
 • Though the initial creation of data model is labor and time consuming, in the long run, it makes your IT infrastructure upgrade and maintenance faster and cheaper.
-
-
-
-
-

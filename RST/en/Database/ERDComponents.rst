@@ -163,11 +163,3 @@ The below visualization shown a very simple example for entities and attributes.
    :links: AV/Database/insertionsortCON.css
    :scripts: AV/Database/insertionsortCON.js
    :output: show
-
-
-
-
-
-
-
-

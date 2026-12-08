@@ -427,6 +427,4 @@ For example:
    for (int i = 0; i < 10; i++)
 
 Keep in mind, if you don't test the terminating condition of a **for** loop then 
-your code might get stuck in an infinite loop. 
-
-
+your code might get stuck in an infinite loop.

@@ -123,6 +123,3 @@ follows a two-step procedure:
    containing key ``K`` using (if necessary) a
    :ref:`collision resolution <collision resolution> <HashCSimple>`
    policy .
-
-
-

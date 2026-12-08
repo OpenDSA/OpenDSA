@@ -17,7 +17,3 @@ SQL Insert Command
    :links: AV/Database/InsertQuery2.css
    :scripts: AV/Database/InsertQuery2.js
    :output: show
-
-
-
-

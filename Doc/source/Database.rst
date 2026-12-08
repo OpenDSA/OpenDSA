@@ -62,5 +62,4 @@ https://www.postgresql.org/about/
 
 https://www.postgresql.org/docs/8.4/routine-vacuuming.html 
 
-https://www.postgresql.org/docs/10/ddl-partitioning.html 
-
+https://www.postgresql.org/docs/10/ddl-partitioning.html

@@ -94,9 +94,3 @@ You'll need to make sure all code that uses a visualization component (anything 
    :width: 500
    :capalign: justify
    :figwidth: 90%
-
-
-
-
-
-

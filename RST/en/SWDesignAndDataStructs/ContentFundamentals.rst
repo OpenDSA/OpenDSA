@@ -490,4 +490,3 @@ Interactive: Java Objects and Enum
    <div style="position: relative; width: 100%; height: 0; padding-bottom: 38%">
         <iframe src="https://virginiatech.hosted.panopto.com/Panopto/Pages/Embed.aspx?autoplay=false&offerviewer=true&showtitle=true&showbrand=true&captions=false&interactivity=all&id=c489f5e7-3807-43d3-8904-b40800fc2a01" style="border: 1px solid #464646; position: absolute; top: 0; left: 0; width: 960px; height: 395px; box-sizing: border-box;" allowfullscreen allow="autoplay" aria-label="Java Objects and Enum" aria-description="Java Objects and Enum"></iframe>
      </div>
-

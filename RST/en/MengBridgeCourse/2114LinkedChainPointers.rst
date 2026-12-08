@@ -140,4 +140,3 @@ Contains() method Animation [5:14]
    <div style="position: relative; width: 100%; height: 0; padding-bottom: 35%">
      <iframe src="https://virginiatech.hosted.panopto.com/Panopto/Pages/Embed.aspx?id=5fac67c7-6fc5-4b48-89f9-b4070133fffe&autoplay=false&offerviewer=true&showtitle=true&showbrand=true&captions=false&interactivity=all" style="border: 1px solid #464646; position: absolute; top: 0; left: 0; width: 960px; height: 395px; box-sizing: border-box;" allowfullscreen allow="autoplay" aria-label="Contains method Animation" aria-description="Contains method Animation"></iframe>
   </div>
-  

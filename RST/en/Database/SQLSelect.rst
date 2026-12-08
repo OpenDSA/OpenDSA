@@ -35,6 +35,3 @@ SQl Select Command
    :links: AV/Database/Select5.css
    :scripts: AV/Database/Select5.js
    :output: show
-
-
-

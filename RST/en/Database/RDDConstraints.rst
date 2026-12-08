@@ -99,6 +99,3 @@ Semantic Integrity  Constraints
 3- This type of constraints based on application semantics and can't be expressed by the model.
 
 4- For Example: the maximum number of hours/month allowed for each employee to work is 85 hours.
-
-
-

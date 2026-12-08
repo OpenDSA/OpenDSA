@@ -93,6 +93,3 @@ Here we see the first few iterations of Insertion Sort.
 .. inlineav:: LocalHeapaloc dgm
    :links: AV/Database/LocalHeapaloc.css
    :scripts: AV/Database/LocalHeapaloc.js
-
-
-

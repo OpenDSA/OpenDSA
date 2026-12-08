@@ -197,4 +197,3 @@ this writing) claiming the matrix multiplication has a cost of
 Meaning, they claim there exists both an algorithm to achieve this
 bound, and a proof that this is the lowest bound that any algorithm
 can achieve.
-

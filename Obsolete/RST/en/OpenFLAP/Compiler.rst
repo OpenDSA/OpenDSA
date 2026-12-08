@@ -426,5 +426,3 @@ Note: Errors can occur in each phase
 * wrong syntax
 * improper procedure call
 * statements that cannot be reached
-
-

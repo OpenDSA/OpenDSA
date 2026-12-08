@@ -32,5 +32,3 @@ in polynomial time.
 
 This reduction can help in providing an NP Completeness proof for 
 the Vertex Cover problem.
-
-

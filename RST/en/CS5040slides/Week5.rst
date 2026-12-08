@@ -28,7 +28,3 @@ Week 5
    * Binary Trees: Notation, full binary tree theorem, space analysis
 
    * BST implementation and analysis, comparison to 2-3 trees
-
-
-
-

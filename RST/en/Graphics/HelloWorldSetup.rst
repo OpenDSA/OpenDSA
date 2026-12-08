@@ -92,6 +92,3 @@ Test
     :name: HelloWorldViewPort
     :width: 1100
     :height: 800
-	    
-
-

@@ -154,7 +154,3 @@ operating system main memory managers
 work on a cluster or page system.
 Block management is usually done with a buffer pool
 to allocate available blocks in main memory efficiently.
-
-
-
-

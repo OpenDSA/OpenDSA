@@ -578,5 +578,3 @@ Example: :math:`L=\{a^nb^n | n>0\}`,
         :math:`|vxy| \le m` and for all :math:`i\ ge 0`,
         :math:`uv^ixy^iz` is in :math:`L`.
       | Contradiction, thus, :math:`L` is not a CFL. Q.E.D.
-
-

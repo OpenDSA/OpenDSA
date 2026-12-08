@@ -26,5 +26,3 @@ problem correctly three times in a row.
 
 .. avembed:: Exercises/PL/RP22part2.html ka
    :long_name: RP set #22, question #2
-
-

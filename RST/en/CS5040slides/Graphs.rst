@@ -415,5 +415,3 @@ Graphs
       * Can stop processing edges once all vertices are in the same MST
 
    * Total cost: :math:`\Theta(|V| + |E| log |E|)`.
-
-

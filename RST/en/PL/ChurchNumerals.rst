@@ -144,7 +144,3 @@ you must solve it correctly three times in a row.
 
 .. avembed:: Exercises/PL/ChurchNumerals.html ka
    :long_name: Church Numerals
-
-
-
-

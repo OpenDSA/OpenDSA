@@ -103,5 +103,3 @@ More complicated proficiency exercise
 .. odsascript:: AV/Background/TOHfigCON.js
 .. odsascript:: AV/List/listADTposCON.js
 .. odsascript:: AV/Sorting/insertionsortS1CON.js
-
-

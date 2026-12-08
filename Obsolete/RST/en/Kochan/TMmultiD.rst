@@ -17,6 +17,3 @@ Visualization of a Deterministic Multi-tape TM
    :links: AV/Kochan/TMmultiD.css
    :scripts: AV/Kochan/TMmultiD.js lib/underscore.js DataStructures/FLA/FA.js AV/Development/formal_language/TuringMachine.js DataStructures/PIFrames.js
    :output: show
-
-
-

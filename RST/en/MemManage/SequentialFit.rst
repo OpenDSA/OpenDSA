@@ -157,5 +157,3 @@ on the freelist of sizes 25, 35, 32, and 45 (in that order).
 Assume that a request is made for 30 units of storage.
 For our examples, we ignore the overhead imposed for the tag, link,
 and size fields discussed above.
-
-

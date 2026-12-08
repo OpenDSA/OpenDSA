@@ -95,10 +95,3 @@ Its base is, appropriately, a 17 pointed star.
 
 .. [#] Gottlieb Biermann, *Portrait of Carl Friedrich Gauss*
    By Gottlieb Biermann A. Wittmann (photo) [Public domain], via Wikimedia Commons
-
-
-
-
-
-
-

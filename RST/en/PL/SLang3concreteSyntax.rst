@@ -19,5 +19,3 @@ complete it correctly three times in a row.
 
 .. avembed:: Exercises/PL/RP35part1.html ka
    :long_name: RP set #35, question #1
-
-

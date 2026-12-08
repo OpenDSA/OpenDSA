@@ -230,6 +230,3 @@ Turing Machines
       :scripts: lib/underscore.js DataStructures/FLA/FA.js AV/Development/formal_language/TuringMachine.js AV/VisFormalLang/TM/TMPlusoneCON.js
       :align: center
       :output: show
-           
-
-

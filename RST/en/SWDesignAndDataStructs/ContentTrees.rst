@@ -136,6 +136,3 @@ Interactive: Programming Binary Trees
    <div style="position: relative; width: 100%; height: 0; padding-bottom: 38%">
         <iframe src="https://virginiatech.hosted.panopto.com/Panopto/Pages/Embed.aspx?autoplay=false&offerviewer=true&showtitle=true&showbrand=true&captions=false&interactivity=all&id=ae5bf4d2-bfd1-47ab-91f8-b3fd00d5f831" style="border: 1px solid #464646; position: absolute; top: 0; left: 0; width: 960px; height: 395px; box-sizing: border-box;" allowfullscreen allow="autoplay" aria-label="Programming Binary Trees" aria-description="Programming Binary Trees"></iframe>
      </div>
-
-
-

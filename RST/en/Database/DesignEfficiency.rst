@@ -29,15 +29,3 @@ The answer: is choosing the **most efficient design** not only the **effective**
 Applying also point 3 and 4 leads to a design with no logical errors and efficiently utilizes system resources. 
 
 To have an efficient design the four criterias should be achieved altogether.
-
-
-
-
-
-
-
-
-
-
-
-
