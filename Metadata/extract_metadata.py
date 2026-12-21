@@ -254,16 +254,13 @@ def build_splice_entry(vis, metadata, host_url="https://opendsa-server.cs.vt.edu
 def build_catalog_entry(mod_name, metadata, host_url="https://opendsa-server.cs.vt.edu"):
     html_file = f"{os.path.basename(mod_name)}.html"
     embed_url = f"{host_url}/OpenDSA/Books/Catalog/html/{html_file}"
-    lti_url = f"{host_url}/lti/launch?custom_ex_short_name={mod_name}&custom_ex_settings=%7B%7D"
     return {
-        "catalog_type": "Bundles",
+        "catalog_type": "SLCBundle",
+        "type": "section",
         "platform_name": "OpenDSA",
-        "iframe_url": embed_url,
+        "url": embed_url,
         "persistentID": embed_url,
-        "protocol_url": lti_url,
-        "protocol_instructions_url": "https://opendsa-server.cs.vt.edu/guides/opendsa-canvas" ,
         "license": "https://github.com/OpenDSA/OpenDSA/blob/master/MIT-license.txt",
-        "protocol": ["LTI", "HTTP", "SPLICE Protocol"],
         "description": metadata.get("Description", ""),
         "author": metadata.get("Author", []),
         "institution": metadata.get("Institution", []),
@@ -272,6 +269,33 @@ def build_catalog_entry(mod_name, metadata, host_url="https://opendsa-server.cs.
         "programming_language": metadata.get("Programminglanguage", []),
         "natural_language": metadata.get("Naturallanguage", [])
     }
+
+def build_chapter_entries(chapter_metadata_path, host_url="https://opendsa-server.cs.vt.edu"):
+    with open(chapter_metadata_path, encoding="utf-8") as f:
+        chapters = json.load(f)
+    index_url = f"{host_url}/OpenDSA/Books/Catalog/html/index.html"
+    entries = []
+    for chapter in chapters:
+        title = chapter.get("title", "")
+        # Chapters share the book's index page, so a title-based anchor keeps persistentIDs unique.
+        slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+        entries.append({
+            "catalog_type": "SLCBundle",
+            "type": "chapter",
+            "platform_name": "OpenDSA",
+            "url": index_url,
+            "persistentID": f"{index_url}#{slug}",
+            "license": "https://github.com/OpenDSA/OpenDSA/blob/master/MIT-license.txt",
+            "description": chapter.get("description", ""),
+            "author": chapter.get("author", []),
+            "institution": chapter.get("institution", []),
+            "keywords": chapter.get("keywords", []),
+            "title": title,
+            "programming_language": chapter.get("Programming Language", []),
+            "natural_language": chapter.get("NaturalLanguage", [])
+        })
+    return entries
+
 def collect_summary_from_existing_parsing(slc_entries, rst_entries, rst_files, config):
     summary = {
         "Author": set(),
@@ -372,7 +396,9 @@ if __name__ == "__main__":
 
     catalog_metadata, catalog_missing = parse_rst_metadata_block(rst_files, config)
     catalog_entries = [build_catalog_entry(mod, meta) for mod, meta in catalog_metadata]
-    save_json(catalog_entries, "Catalog_metadata.json")
+    chapter_metadata_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Chapter_metadata.json")
+    chapter_entries = build_chapter_entries(chapter_metadata_path)
+    save_json(catalog_entries + chapter_entries, "Catalog_metadata.json")
     for (mod_name, meta), entry in zip(catalog_metadata, catalog_entries):
         entry["rst_path"] = os.path.join(config.odsa_dir, "RST", config.lang, f"{mod_name}.rst").replace("\\", "/")
     catalog_duplicates = detect_duplicate_fields(catalog_entries, "rst_path")
