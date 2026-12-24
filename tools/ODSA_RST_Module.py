@@ -405,14 +405,16 @@ class ODSA_RST_Module:
 
                 line = mod_data[i].strip()
                 next_line = mod_data[i+1] if i+1 < len(mod_data) else ''
-                if next_line.startswith("=") or next_line.startswith("-") or next_line.startswith("~"):
+                if next_line.startswith(("=", "-", "~", "^")):
                     next_line = next_line.strip()
                     is_chapter = next_line == "=" * \
                         len(next_line) and len(next_line) > 0
                     is_section = next_line == "-" * \
                         len(next_line) and len(next_line) > 0
-                    is_sub_section = next_line == "~" * \
-                        len(next_line) and len(next_line) > 0
+                    # A blank title followed by a line of punctuation is a
+                    # transition, not a subsection heading.
+                    is_sub_section = bool(line) and next_line in (
+                        "~" * len(next_line), "^" * len(next_line))
                 else:
                     next_line = next_line.strip()
                     is_chapter = False

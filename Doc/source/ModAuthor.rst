@@ -35,6 +35,11 @@ Module Structure
 ----------------
 
 Each module is basically a single ReST file.
+Use ``=`` for the module title and ``-`` for section headings. OpenDSA
+also recognizes both ``~`` and ``^`` underlines for deeper headings in
+its module section list. Sphinx determines the actual nesting from the
+order of heading styles in the document, so use them consistently.
+
 The first thing that will normally appear is the 
 ``avmetadata`` directive block.
 Among other things, this will define the module within the
