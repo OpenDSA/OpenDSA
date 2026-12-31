@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Running node contrast checks</title>
+<link rel="stylesheet" href="../../lib/normalize.css">
+<link rel="stylesheet" href="../../lib/JSAV.css">
+<link rel="stylesheet" href="../../lib/odsaMOD.css">
+<link rel="stylesheet" href="../../lib/jquery.ui.min.css">
+<link rel="stylesheet" href="../../lib/odsaStyle.css">
+<pre id="results"></pre>
+<div class="jsavcontainer">
+  <div class="jsavnode jsavtreenode jsavbinarynode">
+    <span class="jsavvalue"><span class="jsavvaluelabel">32</span></span>
+  </div>
+</div>
+<script>
+  // Open locally. BSTremoveCON emphasizes the replacement root on slide 43.
+  const node = document.querySelector(".jsavnode");
+  const label = node.querySelector(".jsavvaluelabel");
+
+  function luminance(color) {
+    const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+    if (!rgb) throw new Error("Expected opaque RGB, got " + color);
+    const [r, g, b] = rgb.slice(1).map(channel => {
+      const c = channel / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  function background(element) {
+    const color = getComputedStyle(element).backgroundColor;
+    return color === "rgba(0, 0, 0, 0)" ? background(element.parentElement) : color;
+  }
+
+  for (const link of document.querySelectorAll("link[rel=stylesheet]")) {
+    if (!link.sheet) throw new Error("Missing stylesheet: " + link.href);
+  }
+  const base = node.className;
+  const states = ["", "emphasizenode", "emphasizenode selected",
+                  "emphasizenode processing", "emphasizenode jsavhighlight",
+                  "emphasizenode selected jsavhighlight"];
+  const ratios = states.map(state => {
+    node.className = base + " " + state;
+    const text = getComputedStyle(label).color;
+    const fill = background(label);
+    const a = luminance(text), b = luminance(fill);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    document.querySelector("#results").textContent +=
+      (state || "normal") + ": " + text + " on " + fill + " = " + ratio.toFixed(3) + "\n";
+    return ratio;
+  });
+  node.className = base + " emphasizenode";
+  document.title = ratios.every(ratio => ratio >= 4.5) ? "PASS" : "FAIL";
+  if (document.title === "FAIL") throw new Error("Node contrast below 4.5:1");
+</script>
