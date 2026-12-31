@@ -236,10 +236,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@isaacs/nonrecursive-glob-match", [\
-      ["npm:1.1.0", {\
-        "packageLocation": "../../.yarn/berry/cache/@isaacs-nonrecursive-glob-match-npm-1.1.0-93d6912161-10c0.zip/node_modules/@isaacs/nonrecursive-glob-match/",\
+      ["npm:1.1.15", {\
+        "packageLocation": "../../.yarn/berry/cache/@isaacs-nonrecursive-glob-match-npm-1.1.15-86b9525ead-10c0.zip/node_modules/@isaacs/nonrecursive-glob-match/",\
         "packageDependencies": [\
-          ["@isaacs/nonrecursive-glob-match", "npm:1.1.0"]\
+          ["@isaacs/nonrecursive-glob-match", "npm:1.1.15"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -937,7 +937,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../../.yarn/berry/cache/minimatch-npm-11.0.10-0c4cfb243c-10c0.zip/node_modules/minimatch/",\
         "packageDependencies": [\
           ["minimatch", "npm:11.0.10"],\
-          ["@isaacs/nonrecursive-glob-match", "npm:1.1.0"],\
+          ["@isaacs/nonrecursive-glob-match", "npm:1.1.15"],\
           ["brace-expansion", "npm:5.1.0"]\
         ],\
         "linkType": "HARD"\
