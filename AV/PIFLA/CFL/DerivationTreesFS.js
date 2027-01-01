@@ -12,6 +12,7 @@
 $(document).ready(function () {
   "use strict";
   var av_name = "DerivationTreesFS";
+  PIFRAMES.load(av_name, function () {
   var av = new JSAV(av_name,);
   var Frames = PIFRAMES.init(av_name);
   
@@ -117,4 +118,5 @@ $(document).ready(function () {
   // Frame 13
   av.umsg("Congratulations! Frameset completed.");
   av.recorded();
+  });
 });

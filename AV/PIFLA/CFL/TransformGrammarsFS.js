@@ -12,6 +12,7 @@
 $(document).ready(function () {
   "use strict";
   var av_name = "TransformGrammarsFS";
+  PIFRAMES.load(av_name, function () {
   var av = new JSAV(av_name,);
   var Frames = PIFRAMES.init(av_name);
 
@@ -128,4 +129,5 @@ $(document).ready(function () {
   av.recorded();
 
 
+  });
 });

@@ -64,7 +64,11 @@
   }, 
   "chapters": {
     "Week 1": {
-      "CS3slides/Recommender": {}
+      "CS3slides/23Tree": {},
+      "CS3slides/Interruptions": {},
+      "CS3slides/Math": {},
+      "CS3slides/QuickHash": {},
+      "CS3slides/Week5": {}
     }
   }
 }
