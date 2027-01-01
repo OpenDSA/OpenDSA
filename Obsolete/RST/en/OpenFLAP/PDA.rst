@@ -329,6 +329,4 @@ NPDA :math:`M'` that accepts by empty stack such that :math:`L(M) = L(M')`.
      was empty.
      In :math:`M'`, at the same state, the stack will contain only
      :math:`z'`, and the new transition can be followed to
-     :math:`q_f`. QED 
-
-
+     :math:`q_f`. QED

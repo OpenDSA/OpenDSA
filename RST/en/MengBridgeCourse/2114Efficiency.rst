@@ -88,7 +88,3 @@ Efficiency of Bag Methods [7:18]
    <div style="position: relative; width: 100%; height: 0; padding-bottom: 35%">
      <iframe src="https://virginiatech.hosted.panopto.com/Panopto/Pages/Embed.aspx?id=a800a51b-211f-402c-a442-b40100f8e817&autoplay=false&offerviewer=true&showtitle=true&showbrand=true&captions=false&interactivity=all" style="border: 1px solid #464646; position: absolute; top: 0; left: 0; width: 960px; height: 395px; box-sizing: border-box;" allowfullscreen allow="autoplay" aria-label="Efficiency of Bag Methods" aria-description="Efficiency of Bag Methods"></iframe>
   </div>
-    
-
-   
-

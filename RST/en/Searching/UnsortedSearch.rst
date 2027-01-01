@@ -224,6 +224,4 @@ the following slideshow.
    :math:`K` to make sure that :math:`K` is not somewhere in that
    partial order.
    Thus, any algorithm must make at least :math:`n` comparisons in the
-   worst case. 
-
-
+   worst case.

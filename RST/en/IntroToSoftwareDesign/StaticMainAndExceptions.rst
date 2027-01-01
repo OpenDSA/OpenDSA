@@ -664,54 +664,25 @@ arithmetic introduces tiny rounding discrepancies:
    System.out.println(sum == 0.3); // Prints: false!
 
 In unit tests, evaluating floating-point calculations with direct equality
-assertions (``assertEquals(0.3, sum)``) will fail unpredictably.
+assertions (``assertThat(sum).isEqualTo(0.3);``) will fail unpredictably.
 
-To test floating-point outcomes correctly, test classes extending ``TestCase``
+To test floating-point outcomes correctly,
 use **tolerance assertions** that specify an acceptable margin of error
 (often called **delta** or **epsilon**):
 
 .. code-block:: java
 
-   assertEquals(expected, actual, delta);
+   assertThat(actual).isEqualTo(expected, within(delta));
 
 For example, to assert that a calculated physical dimension or weight matches
 within 0.01 units:
 
 .. code-block:: java
 
-   assertEquals(15.75, calculatedVolume, 0.01);
+   assertThat(calculatedVolume).isEqualTo(15.75, within(0.01));
 
 This assertion evaluates whether $|expected - actual| \le 0.01$.
 
-Testing That Exceptions Are Thrown
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-When verifying defensive precondition checks, unit tests must confirm that
-invalid arguments correctly trigger exceptions. In ``TestCase``, the canonical
-idiom wraps the illegal invocation in a ``try`` block and fails if the exception
-is not thrown:
-
-.. code-block:: java
-
-   public void testNegativeDepositThrowsException()
-   {
-       BankAccount account = new BankAccount(100.0);
-       try
-       {
-           account.deposit(-25.0);
-           fail("Expected IllegalArgumentException was not thrown for negative deposit");
-       }
-       catch (IllegalArgumentException e)
-       {
-           // Exception was successfully caught: the test passes!
-           assertTrue(e.getMessage().contains("strictly positive"));
-       }
-   }
-
-Notice the call to ``fail(...)``: if ``account.deposit(-25.0)`` fails to throw an
-exception, execution proceeds to ``fail()``, marking the test as failed. If the
-exception is correctly thrown, control skips directly to the ``catch`` block,
-and the test passes.
 
 Multi-Class Defect Diagnosis: The Container Analogy
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

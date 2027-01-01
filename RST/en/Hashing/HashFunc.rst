@@ -156,6 +156,4 @@ situations:
    distributed.
 
 In the next module, you will see several examples of hash functions
-that illustrate these points. 
-
-
+that illustrate these points.

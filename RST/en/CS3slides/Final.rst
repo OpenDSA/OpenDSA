@@ -121,4 +121,3 @@ Topics (4)
   * In particular, know when is the most appropriate time to use
     various search structures like Hash Tables, BSTs, Linear Index,
     B-tree.
-  

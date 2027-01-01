@@ -65,10 +65,3 @@ number" of a string.
 
 .. avembed:: Exercises/Development/StringMatch/Rabin_Karp_Next_Step.html ka
    :keyword: String Matching; Rabin-Karp String Match Algorithm
-
-
-
-
-
-
-

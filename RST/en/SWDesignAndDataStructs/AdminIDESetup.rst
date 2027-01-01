@@ -287,4 +287,3 @@ Troubleshooting Setting JDK to 1.8
    <div style="position: relative; width: 100%; height: 0; padding-bottom: 38%">
      <iframe src="https://virginiatech.hosted.panopto.com/Panopto/Pages/Embed.aspx?autoplay=false&offerviewer=true&showtitle=true&showbrand=true&captions=false&interactivity=all&id=0b236924-08d6-4a06-a5c2-b40d00582a96" style="border: 1px solid #464646; position: absolute; top: 0; left: 0; width: 960px; height: 395px; box-sizing: border-box;" allowfullscreen allow="autoplay" aria-label="Troubleshooting Setting JDK to 1.8" aria-description="Troubleshooting Setting JDK to 1.8"></iframe>
   </div>
-

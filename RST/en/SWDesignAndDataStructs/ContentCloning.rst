@@ -66,5 +66,3 @@ Interactive: Programming Cloning
    <div style="position: relative; width: 100%; height: 0; padding-bottom: 38%">
         <iframe src="https://virginiatech.hosted.panopto.com/Panopto/Pages/Embed.aspx?autoplay=false&offerviewer=true&showtitle=true&showbrand=true&captions=false&interactivity=all&id=b4f9156e-3f3c-4c51-b9d9-b3ff017dbd9a" style="border: 1px solid #464646; position: absolute; top: 0; left: 0; width: 960px; height: 395px; box-sizing: border-box;" allowfullscreen allow="autoplay" aria-label="Programming Cloning" aria-description="Programming Cloning"></iframe>
      </div>
-
-

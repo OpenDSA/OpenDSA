@@ -361,6 +361,3 @@ Type systems are being used for many purposes, including to:
 - simplify program  maintenance
 - increase efficiency
 - etc.
-
-
-

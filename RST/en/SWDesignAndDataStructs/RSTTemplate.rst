@@ -248,7 +248,3 @@ in ka questions
 ~~~~~~~~~~~~~~~
 <img src="TreesCheckpointImages/BinaryTreeTraversal.png" alt="complete tree with nodes ABCDEFG in level order" width="300" height="200">
             <br>
-
-
-
-

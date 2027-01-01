@@ -23,5 +23,3 @@ Simply by breaking down entities, attributes, and relationships into tables (rel
 The below table shows the basic ERD elements and their corresponding relational schema elements.
 
 .. odsafig:: Images/ERDRDDMapping.png
-    
-

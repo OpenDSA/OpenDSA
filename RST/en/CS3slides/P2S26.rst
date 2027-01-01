@@ -93,4 +93,3 @@ Design requirements:
 * Must use Composite design pattern
 
 * Must use Flyweight design pattern
-

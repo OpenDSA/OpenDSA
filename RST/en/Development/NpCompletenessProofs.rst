@@ -42,7 +42,3 @@ General NP Completeness Proof Process
    :height: 1150
    :width: 1050
    :name: pb-Clique2IS-DAG
-
-                           
-
-

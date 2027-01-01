@@ -206,7 +206,3 @@ As a final test of your proficiency in doing beta reductions, try doing
 .. avembed:: AV/PL/profexercises/applicativeOrderPro.html pe
 
 .. odsalink::  AV/PL/main.css
-
-
-
-

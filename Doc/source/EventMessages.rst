@@ -89,4 +89,3 @@ Khan Academy exercise framework sends two types of events to the server. First, 
   * inst_book_id - instance book database Id
   * inst_section_id - instance book section Id
   * request_type - "attempt" or "hint"
-

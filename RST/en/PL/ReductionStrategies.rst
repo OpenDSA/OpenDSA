@@ -192,7 +192,3 @@ new problem instance by clicking the *Reset* button.
 .. .. avembed:: AV/PL/normalOrderPRO.html pe
 .. avembed:: AV/PL/tempNormalOrderPRO.html pe
    :long_name: Normal-order reduction Proficiency Exercise
-
-
-
-

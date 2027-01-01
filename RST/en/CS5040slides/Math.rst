@@ -157,6 +157,3 @@ Math Background
    |   - Pages/inch
    |   - Feet/shelf
    |   - Shelves/bookcase
-
-
-

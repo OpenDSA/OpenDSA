@@ -85,6 +85,3 @@ Managing Your Memory
   memory pool, you **may** have other data structures (arrays or
   lists, for example) to keep track of what information is where in
   the memory pool.
-
-
-

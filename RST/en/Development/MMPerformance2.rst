@@ -23,6 +23,3 @@ worst fit |---| perform in practice?
 	scrolling="no">
    </iframe>
    </center>
-
-
-

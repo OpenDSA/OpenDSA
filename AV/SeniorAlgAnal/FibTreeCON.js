@@ -133,7 +133,7 @@ $(document).ready(function() {
   av.step();
 
   // Slide 12
-  av.umsg("Now we have to calculate Fib(5). Which, by the way, we have calcualted before.");
+  av.umsg("Now we have to calculate Fib(5). Which, by the way, we have calculated before.");
   fibtree.root().addChild("5");
   val = "5" + "<br>" + "-" ;// fib[4].toString();
   fibtree.root().child(1).value(val);

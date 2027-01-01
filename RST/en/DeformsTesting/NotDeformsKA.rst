@@ -16,6 +16,3 @@ Deforms exercise
 
 .. avembed:: Exercises/List/LlistInsertPRO.html ka
    :long_name: Not a Deforms problem, only for testing
-
-
-

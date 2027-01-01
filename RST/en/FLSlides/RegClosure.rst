@@ -152,8 +152,4 @@ Closure Properties of Regular Languages
         If so, then :math:`L` is infinite. 
    | Does :math:`L_1 = L_2`?
    |    Construct :math:`L_3 = (L_1 \cap \bar{L_2}) \cup (\bar{L_1} \cap L_2)`.
-        If :math:`L_3 = \emptyset`, then :math:`L_1 = L_2`. 
-
-
-
-
+        If :math:`L_3 = \emptyset`, then :math:`L_1 = L_2`.

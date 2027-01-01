@@ -341,4 +341,3 @@ Proficiency Exercises
   everything, but says you are getting all subsequent correct answers
   wrong and undoing everything to the state where you first made a
   mistake, make sure you are calling ``exercise.gradeableStep();``
-

@@ -208,5 +208,3 @@ Turing Machine Extensions
    :scripts: AV/PIFLA/TM/TMExtension.js
    :output: show
    :keyword: Turing Machines
-
-

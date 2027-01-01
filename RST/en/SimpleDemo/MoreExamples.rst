@@ -54,6 +54,3 @@ Examples of using MathJAX.
    :type: Visualization
 
    This could be cleaned up a bit.
-
-
-

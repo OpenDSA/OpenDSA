@@ -53,5 +53,3 @@ Note that all leaf nodes continue to have equal depth.
    :output: show
 
 Here is an implementation for the insertion process.
-
-

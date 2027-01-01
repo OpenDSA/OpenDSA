@@ -42,4 +42,3 @@ Programming Practice
 
 Codeworkout exercises
 ---------------------
-

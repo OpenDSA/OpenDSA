@@ -67,4 +67,4 @@ gendered pronoun in the first place.
 When this is not practical, our preferred style is to use the
 "singular they" construction.
 That is, we recommend use of "they" in place of "he" or "she",
-and "their" in place of "his vs. her". 
+and "their" in place of "his vs. her".

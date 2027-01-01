@@ -166,6 +166,3 @@ Proof of Example
    :math:`S` has all the subsets in :math:`T`, plus a copy of each
    subset in :math:`T` with :math:`a` added,
    or :math:`2 *` number of subsets in :math:`T = 2*2^n = 2^{n+1}`.
-
-
-

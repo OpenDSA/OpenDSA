@@ -162,5 +162,3 @@ Programming Practice 10
 
 .. extrtoolembed:: 'Programming Practice 10'
    :workout_id: 1514
-
-

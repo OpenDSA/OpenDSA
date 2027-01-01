@@ -160,5 +160,3 @@ keep performance good on the other.
 .. avembed:: Exercises/Hashing/HashAnalSumm.html ka
    :long_name: Analysis of Closed Hashing Summary Exercise
    :keyword: Hashing; Hashing Cost Analysis
-
-

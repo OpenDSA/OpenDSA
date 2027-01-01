@@ -27,6 +27,3 @@ Heaps and Priority Queues
    :scripts: DataStructures/binaryheap.js AV/Binary/heapbuildCON.js
    :output: show
    :keyword: Heap
-
-
-

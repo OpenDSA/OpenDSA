@@ -4,9 +4,13 @@
 .. This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License.
 
 .. avmetadata::
+   :title: Spotlight: Francis Bacon
    :author: Dave Parillo
+   :institution: San Diego Mesa College
    :topic: Biography
    :keyword: Francis Bacon
+   :naturallanguage: en
+   :description: A brief biography of Francis Bacon
 
 
 Spotlight: Francis Bacon
@@ -63,5 +67,3 @@ things which obstructed the path of correct scientific reasoning.
 .. [#] Frans Pourbus the younger, *Portrait of Francis Bacon*
    [Public domain], via Wikimedia Commons.
    File URL: https://upload.wikimedia.org/wikipedia/commons/a/a7/Pourbus_Francis_Bacon.jpg
-
-

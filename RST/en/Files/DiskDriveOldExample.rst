@@ -100,5 +100,3 @@
    File fragmentation happens most commonly when the disk is nearly full
    and the file manager must search for free space
    whenever a file is created or changed.
-
-

@@ -25,7 +25,3 @@ Vartest Exercise Example
 
 .. avembed:: AV/Jsparson/exercise/vartest/v0.html ss
    :long_name: js-parsons test3
-
-
-
-

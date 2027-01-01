@@ -21,8 +21,3 @@ Now let's see how this machine accepts / rejects some strings.
    :links: DataStructures/FLA/FLA.css AV/VisFormalLang/FA/TraceEvenBinaryDFACON.css
    :scripts: DataStructures/FLA/FA.js AV/Tenghui/AcceptRejectString.js AV/Tenghui/randomQuestions.js
    :output: show
-
-
-
-
-

@@ -218,6 +218,3 @@ this a good implementation for disk-based inverted files.
    in the primary key array.
    The ``next`` field of the primary key array indicates the next
    record with that secondary key value.
-
-
-

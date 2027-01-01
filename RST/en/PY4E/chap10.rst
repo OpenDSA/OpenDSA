@@ -653,5 +653,3 @@ the tables at https://wikipedia.org/wiki/Letter_frequencies.**
 
 If you find a mistake in this book, feel free to send me a fix using
 `Github <https://github.com/csev/py4e/tree/master/book3>`__.
-
-

@@ -4,9 +4,13 @@
 .. This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License.
 
 .. avmetadata::
+   :title: Spotlight: Carl Friedrich Gauss
    :author: Dave Parillo
+   :institution: San Diego Mesa College
    :topic: Biography
    :keyword: Carl Gauss
+   :naturallanguage: en
+   :description: A brief biography of Carl Gauss
 
 
 Spotlight: Carl Friedrich Gauss
@@ -91,10 +95,3 @@ Its base is, appropriately, a 17 pointed star.
 
 .. [#] Gottlieb Biermann, *Portrait of Carl Friedrich Gauss*
    By Gottlieb Biermann A. Wittmann (photo) [Public domain], via Wikimedia Commons
-
-
-
-
-
-
-

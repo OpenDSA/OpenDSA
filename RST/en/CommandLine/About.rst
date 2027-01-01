@@ -173,6 +173,3 @@ The following commands are currently supported. Arguments are surrounded by (par
 **mv (src_path) (dst_path)**: Move the file or directory from the location specified by (src_path) to the file or directory specified by (dst_path). Provide multiple (src_path) values separated by space characters to move multiple files or directories.
 
 **cp [-r] (src_path) (dst_path)**: Copy the file or directory from the location specified by (src_path) to the file or directory specified by (dst_path). Provide multiple (src_path) values separated by space characters to copy multiple files or directories. Provide the [-r] flag to copy directories.
-
-
-

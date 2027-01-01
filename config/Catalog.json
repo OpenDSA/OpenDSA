@@ -60,6 +60,8 @@
       "enable_scrolling": true
     },
     "points": 1.0,
+    "frame_width": 1000,
+    "frame_height": 900,
     "partial_credit": false
   },
   "glob_pe_options": {

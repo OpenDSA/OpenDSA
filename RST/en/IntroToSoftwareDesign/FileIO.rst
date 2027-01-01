@@ -545,7 +545,7 @@ long used with ``System.out``:
   (e.g., ``%.2f`` for two decimal places).
 
 Generating Delimited Text Files (CSV Export)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 One common application of file output is exporting data in **Comma-Separated
 Values (CSV)** format, which can be opened directly in spreadsheet applications
@@ -579,7 +579,7 @@ systems impose strict limits on how many file descriptors a single process can
 keep open concurrently.
 
 The Problem: Resource Leaks and Data Loss
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 If your code repeatedly opens files inside loops or methods without closing them,
 the program suffers a **resource leak**. Eventually, the operating system denies
@@ -871,7 +871,7 @@ built-in stream mocking helpers:
            setIn("85 92 78 95");
            int average = reporter.computeAverage(in());
 
-           assertEquals(87, average);
+           assertThat(average).isEqualTo(87);
        }
 
        /**
@@ -881,8 +881,7 @@ built-in stream mocking helpers:
        {
            reporter.writeHeader(out(), "Midterm Exam");
 
-           String history = out().getHistory();
-           assertTrue(history.contains("=== Midterm Exam ==="));
+           assertThat(out().getHistory()).contains("=== Midterm Exam ==="));
        }
    }
 
@@ -918,7 +917,7 @@ For a $3 \times 3$ grid with $centerX = 1, centerY = 1$:
        public void testCenterTemperature()
        {
            double temp = sim.computeDissipatedTemp(0.0, 1.414, 100.0);
-           assertEquals(100.0, temp, 0.01);
+           assertThat(temp).isEqualTo(100.0, within(0.01);)
        }
 
        /**
@@ -928,7 +927,7 @@ For a $3 \times 3$ grid with $centerX = 1, centerY = 1$:
        {
            double maxDist = Math.sqrt(1 + 1); // 1.4142...
            double temp = sim.computeDissipatedTemp(maxDist, maxDist, 100.0);
-           assertEquals(0.0, temp, 0.01);
+           assertThat(temp).isEqualTo(0.0, within(0.01));
        }
 
        /**
@@ -937,11 +936,11 @@ For a $3 \times 3$ grid with $centerX = 1, centerY = 1$:
        public void testClampingBeyondMax()
        {
            double temp = sim.computeDissipatedTemp(5.0, 2.0, 100.0);
-           assertEquals(0.0, temp, 0.01);
+           assertThat(temp).isEqualTo(0.0, within(0.01));
        }
    }
 
-By combining small test fixtures with tolerance assertions (``assertEquals(expected, actual, delta)``),
+By combining small test fixtures with tolerance assertions (``assertThat(actual)isEqualTo(expected, within(delta))``),
 you guarantee that your spatial transformations are mathematically sound before
 deploying them to full-scale applications.
 

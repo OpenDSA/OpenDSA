@@ -252,7 +252,3 @@ focuses on the difference between static and dynamic binding rules.
 
 .. avembed:: Exercises/PL/StaticDynamic.html ka
    :long_name: Static vs. Dynamic Binding
-
-	       
-
-

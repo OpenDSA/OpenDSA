@@ -95,6 +95,3 @@ Using Closure Properties to Prove a Language Non-Regular
    | Since any "description" of a language (as a RegEx, in English, as
      a DFA) is ultimately a string, that means there are more
      languages than we can describe!
-     
-
-
